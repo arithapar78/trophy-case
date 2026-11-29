@@ -98,7 +98,9 @@ async function realCallModel(apiKey: string): Promise<CallModel> {
   return async (imageBase64, prompt) => {
     const response = await client.messages.create({
       model: MODEL,
-      max_tokens: 300,
+      // Haiku 5.5 "thinks" first, and thinking counts toward this limit. 300 ran
+      // out before the answer was written, which showed up as a blank "Achievement".
+      max_tokens: 2000,
       messages: [
         {
           role: 'user',
