@@ -13,6 +13,9 @@ import {
 interface Props {
   // Tells the page the details changed, so the résumé export uses them.
   onSaved?: (details: ResumeDetails) => void
+  // Lets the page open the block (for example from the checklist).
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 const FIELDS: { key: keyof ResumeDetails; label: string; type?: string; inputMode?: 'email' | 'tel' | 'numeric'; autoComplete?: string }[] = [
@@ -27,7 +30,7 @@ const FIELDS: { key: keyof ResumeDetails; label: string; type?: string; inputMod
 
 // The optional "Résumé details" block. Everything is optional and stays on
 // this phone.
-export default function ResumeDetailsForm({ onSaved }: Props) {
+export default function ResumeDetailsForm({ onSaved, open, onOpenChange }: Props) {
   const { user } = useAccount()
   const [values, setValues] = useState<ResumeDetails>(EMPTY_RESUME_DETAILS)
   const [errors, setErrors] = useState<ResumeDetailErrors>({})
@@ -66,7 +69,12 @@ export default function ResumeDetailsForm({ onSaved }: Props) {
   }
 
   return (
-    <details className="mt-5 rounded-2xl ring-1 ring-ink/10" data-testid="resume-details">
+    <details
+      className="mt-5 rounded-2xl ring-1 ring-ink/10"
+      data-testid="resume-details"
+      open={open}
+      onToggle={(e) => onOpenChange?.(e.currentTarget.open)}
+    >
       <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold">Résumé details (optional)</summary>
       <form
         noValidate

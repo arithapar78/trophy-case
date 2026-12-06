@@ -97,6 +97,50 @@ test('says how many achievements did not fit on 2 pages', async ({ page }) => {
   await page.reload()
   await page.getByRole('tab', { name: 'Me', exact: true }).click()
   await expect(page.getByTestId('resume-omitted')).toContainText("didn't fit on 2 pages")
-  const pdf = await exportResume(page)
+  const download = page.waitForEvent('download')
+  await page.getByTestId('export-resume').click()
+  await page.getByTestId('resume-export-anyway').click()
+  const pdf = readFileSync(await (await download).path())
   expect((pdf.toString('latin1').match(/\/Type \/Page /g) ?? []).length).toBeLessThanOrEqual(2)
+})
+
+test('T19.15 empty details ask first: Fill in details opens the block, Export anyway exports', async ({ page }) => {
+  await openFreshApp(page)
+  await addQuick(page, 'Science fair', 'School')
+  await page.getByRole('tab', { name: 'Me', exact: true }).click()
+  await page.getByTestId('export-resume').click()
+  await expect(page.getByTestId('resume-contact-prompt')).toBeVisible()
+  await page.getByTestId('resume-fill-details').click()
+  await expect(page.getByTestId('resume-contact-prompt')).toBeHidden()
+  await expect(page.getByTestId('resume-fullName')).toBeVisible()
+
+  // Asked again next time; Export anyway goes ahead.
+  await page.getByTestId('export-resume').click()
+  const download = page.waitForEvent('download')
+  await page.getByTestId('resume-export-anyway').click()
+  expect(readFileSync(await (await download).path()).subarray(0, 4).toString()).toBe('%PDF')
+})
+
+test('T19.5 early items are left out until the tick, and only when a graduation year is set', async ({ page }) => {
+  await openFreshApp(page)
+  await addQuick(page, 'Varsity swim', 'Sports')
+  await page.evaluate(async () => {
+    const open = indexedDB.open('trophy-case')
+    const db: IDBDatabase = await new Promise((res) => (open.onsuccess = () => res(open.result)))
+    const tx = db.transaction('achievements', 'readwrite')
+    tx.objectStore('achievements').put({ id: 'early-1', title: 'Elementary spelling bee', date: '2015-05-01', category: 'School', note: '', organisation: '', role: '', result: '', createdAt: 1, updatedAt: 1 })
+    await new Promise((res) => (tx.oncomplete = res))
+    db.close()
+  })
+  await page.reload()
+  await page.getByRole('tab', { name: 'Me', exact: true }).click()
+  await expect(page.getByTestId('resume-include-early')).toHaveCount(0) // no graduation year: nothing is guessed
+
+  await page.getByTestId('resume-details').locator('summary').click()
+  await page.getByTestId('resume-gradYear').fill('2028')
+  await page.getByTestId('resume-save').click()
+  await expect(page.getByTestId('resume-saved')).toBeVisible()
+  await expect(page.getByTestId('resume-early-count')).toContainText('1 earlier item left out')
+  await page.getByTestId('resume-include-early').check()
+  await expect(page.getByTestId('resume-early-count')).toContainText('included')
 })

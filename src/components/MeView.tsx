@@ -24,7 +24,7 @@ import HeadshotPicker from './HeadshotPicker'
 import ResumeDetailsForm from './ResumeDetailsForm'
 import { getHeadshot } from '../lib/headshot'
 import { getRankings } from '../lib/goal'
-import { planResume, resumeFileName } from '../lib/resume'
+import { hasContactDetails, planResume, resumeFileName } from '../lib/resume'
 import { makeResumePdf } from '../lib/resumeExport'
 import { getResumeDetails } from '../lib/resumeDetails'
 import type { Ranking } from '../lib/types'
@@ -51,6 +51,9 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
   const [hasHeadshot, setHasHeadshot] = useState(false)
   const [includePhoto, setIncludePhoto] = useState(false) // off every time: many US résumés leave photos out
   const [goalFirst, setGoalFirst] = useState(true)
+  const [includeEarly, setIncludeEarly] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [askContact, setAskContact] = useState(false)
   const [details, setDetails] = useState<ResumeDetails>()
   const [rankings, setRankings] = useState<Map<string, Ranking>>(new Map())
 
@@ -104,7 +107,9 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     goalFirst,
     details,
     fallbackName: displayName,
-    summary: saved?.text,
+    // The résumé's own summary comes from Polish with AI (never the coaching summary above).
+    summary: undefined as string | undefined,
+    includeBeforeHighSchool: includeEarly,
     showPhoto: includePhoto && hasHeadshot,
     categoryOrder: categories,
   }
@@ -117,7 +122,14 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     if (!photo) setIncludePhoto(false)
   }
 
+  // Tapping Export with no name or contact details asks first, every time.
+  function exportClicked() {
+    if (!hasContactDetails(details, displayName)) setAskContact(true)
+    else void exportResume()
+  }
+
   async function exportResume() {
+    setAskContact(false)
     setImageNote(undefined)
     try {
       const blob = await makeResumePdf(resumeInput, resumeInput.showPhoto ? await getHeadshot() : undefined)
@@ -152,7 +164,7 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
         {/* Your photo and résumé details can be set up before the first achievement. */}
         <section className="rounded-[var(--radius-sheet)] bg-surface p-5 shadow-card ring-1 ring-ink/5">
           <HeadshotPicker name={displayName} onChange={() => void refreshHeadshot()} />
-          <ResumeDetailsForm onSaved={setDetails} />
+          <ResumeDetailsForm onSaved={setDetails} open={detailsOpen} onOpenChange={setDetailsOpen} />
           <button
             type="button"
             data-testid="export-resume"
@@ -318,15 +330,48 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
                 Best matches for my goal first
               </label>
             )}
+            {resumePlan && resumePlan.beforeHighSchool > 0 && (
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input type="checkbox" className="h-5 w-5" data-testid="resume-include-early" checked={includeEarly} onChange={(e) => setIncludeEarly(e.target.checked)} />
+                <span>
+                  Include before high school
+                  <span className="block text-xs text-ink/60" data-testid="resume-early-count">
+                    {resumePlan.beforeHighSchool} earlier item{resumePlan.beforeHighSchool === 1 ? '' : 's'}
+                    {includeEarly ? ' included' : ' left out'}
+                  </span>
+                </span>
+              </label>
+            )}
             {resumePlan && resumePlan.omitted > 0 && (
               <p className="mb-2 rounded-xl bg-accent/15 p-3 text-sm" role="status" data-testid="resume-omitted">
                 {resumePlan.omitted} achievement{resumePlan.omitted === 1 ? '' : 's'} didn't fit on 2 pages. The strongest are kept.
               </p>
             )}
+            {askContact && (
+              <div className="mb-2 rounded-xl bg-accent/15 p-3 text-sm" role="alertdialog" aria-label="No contact details" data-testid="resume-contact-prompt">
+                <p>Your résumé has no name or contact details yet.</p>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    data-testid="resume-fill-details"
+                    onClick={() => {
+                      setAskContact(false)
+                      setDetailsOpen(true)
+                    }}
+                    className="min-h-11 flex-1 rounded-2xl bg-accent px-3 font-semibold text-white"
+                  >
+                    Fill in details
+                  </button>
+                  <button type="button" data-testid="resume-export-anyway" onClick={() => void exportResume()} className="min-h-11 flex-1 rounded-2xl px-3 font-semibold ring-1 ring-ink/15">
+                    Export anyway
+                  </button>
+                </div>
+              </div>
+            )}
             <button
               type="button"
               data-testid="export-resume"
-              onClick={() => void exportResume()}
+              onClick={exportClicked}
               className="min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-accent/50 active:bg-accent/15"
             >
               Export résumé
@@ -339,7 +384,7 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
           )}
           {imageNote && <p className="mt-2 text-sm text-ink/60">{imageNote}</p>}
           <CreditsNote />
-          <ResumeDetailsForm onSaved={setDetails} />
+          <ResumeDetailsForm onSaved={setDetails} open={detailsOpen} onOpenChange={setDetailsOpen} />
         </div>
       </section>
 

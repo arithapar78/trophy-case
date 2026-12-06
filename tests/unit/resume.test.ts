@@ -40,6 +40,7 @@ function input(achievements: Achievement[], over: Partial<ResumeInput> = {}): Re
     goalFirst: true,
     fallbackName: '',
     showPhoto: false,
+    includeBeforeHighSchool: false,
     categoryOrder: [...STARTER_CATEGORIES],
     ...over,
   }

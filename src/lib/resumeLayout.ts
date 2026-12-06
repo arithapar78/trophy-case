@@ -5,7 +5,7 @@
 //
 // y is measured down from the top of the page, in points (1/72 inch).
 
-import { measure, wrapText } from './pdfText'
+import { fitPieces, fitSentences, measure, wrapText } from './pdfText'
 
 export const PAGE_WIDTH = 612 // US Letter
 export const PAGE_HEIGHT = 792
@@ -23,7 +23,8 @@ const ACCENT: Color = [0.706, 0.325, 0.035] // the app's amber, darkened so it r
 export interface ResumeEntry {
   title: string
   date: string // "May 2026"
-  detail: string[] // up to two short lines of words, wrapped by the layout
+  facts: string[] // role and organisation, result: joined with "|" on one line
+  note: string // a sentence or two; whole sentences only, never cut with "..."
 }
 
 export interface ResumeSection {
@@ -79,9 +80,9 @@ export function layoutResume(model: ResumeModel): LaidOutResume {
 
   // ---- Header: name, contact line, headline, and optionally a round photo ----
   const textWidth = CONTENT_WIDTH - (model.showPhoto ? PHOTO_SIZE + 16 : 0)
-  const nameLines = model.name ? wrapText(model.name, textWidth, 'bold', NAME_SIZE, 2) : []
-  const contactLines = model.contact ? wrapText(model.contact, textWidth, 'regular', 9.5, 3) : []
-  const headlineLines = model.headline ? wrapText(model.headline, textWidth, 'regular', 11, 2) : []
+  const nameLines = model.name ? wrapText(model.name, textWidth, 'bold', NAME_SIZE, 2, false) : []
+  const contactLines = model.contact ? wrapText(model.contact, textWidth, 'regular', 9.5, 3, false) : []
+  const headlineLines = model.headline ? wrapText(model.headline, textWidth, 'regular', 11, 2, false) : []
   if (nameLines.length || contactLines.length || headlineLines.length || model.showPhoto) {
     let hy = y
     for (const line of nameLines) {
@@ -119,7 +120,7 @@ export function layoutResume(model: ResumeModel): LaidOutResume {
   }
 
   // The summary reads as a section with one paragraph.
-  const summaryLines = model.summary ? wrapText(model.summary, CONTENT_WIDTH, 'regular', DETAIL_SIZE + 0.5, 6) : []
+  const summaryLines = model.summary ? fitSentences(model.summary, CONTENT_WIDTH, 'regular', DETAIL_SIZE + 0.5, 5) : []
 
   function placeBlocks(title: string, blocks: { height: number; draw: () => void }[]) {
     blocks.forEach((block, i) => {
@@ -154,13 +155,12 @@ export function layoutResume(model: ResumeModel): LaidOutResume {
   for (const section of model.sections) {
     const blocks = section.entries.map((entry) => {
       const dateWidth = measure(entry.date, 'regular', DATE_SIZE)
-      const titleLines = wrapText(entry.title, CONTENT_WIDTH - dateWidth - 14, 'bold', TITLE_SIZE, 2)
-      // Up to two lines of detail in all: the first line of "who and result", then the note.
+      const titleLines = wrapText(entry.title, CONTENT_WIDTH - dateWidth - 14, 'bold', TITLE_SIZE, 2, false)
+      // Up to two lines of detail in all: one line of "who and result", then whole sentences of the note.
       const detailLines: string[] = []
-      for (const part of entry.detail) {
-        const room = 2 - detailLines.length
-        if (room > 0) detailLines.push(...wrapText(part, CONTENT_WIDTH, 'regular', DETAIL_SIZE, detailLines.length === 0 && entry.detail.length > 1 ? 1 : room))
-      }
+      const factsLine = fitPieces(entry.facts, ' | ', CONTENT_WIDTH, 'regular', DETAIL_SIZE)
+      if (factsLine) detailLines.push(factsLine)
+      detailLines.push(...fitSentences(entry.note, CONTENT_WIDTH, 'regular', DETAIL_SIZE, 2 - detailLines.length))
       const height = titleLines.length * TITLE_LINE + detailLines.length * DETAIL_LINE + ENTRY_GAP
       return {
         height,

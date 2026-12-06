@@ -699,3 +699,77 @@ Asked for by Ari on 2026-12-06 (his prompt calls it "Phase 12", but 12 to 16a ar
 2. **Résumé details in the backup.** Answered: yes.
 3. **Page limit.** Answered: capped at 2 pages, see 32.9.
 4. **Font.** Answered: Helvetica regular and bold.
+
+---
+
+## Phase 19: Résumé polish, easier to find, and a profile photo prompt
+
+Asked for by Ari on 2026-12-06 after exporting a real résumé. Approved by Ari on 2026-12-06 with the answers at the bottom (four tabs, the new Me order, 3 credits once per run, polished text in backups, existing users asked once).
+
+What was wrong with the real résumé, and where each problem is fixed: coaching summary used as the résumé summary (33.1); photo-reading notes in entries (33.3); the same achievement twice, near-identical entries (33.4); typos, first person, wrong names (33.5, 33.6); lines cut with "..." (33.7); debate awards under Additional Activities (33.8); primary and middle school items (33.9); no contact line (33.10).
+
+### Feature 33: A résumé that reads like a résumé
+
+> **As a student, I want** my résumé to read cleanly, with no mistakes and no leftovers from the app, **so that** I can send it as it is.
+
+**Always (no AI, works signed out):**
+- [ ] 33.1 The résumé never uses the Me tab's coaching summary. That text ("You're someone who...") is removed from the résumé (this replaces 32.4). The résumé has a Summary only if the user has polished with AI (33.11).
+- [ ] 33.3 Photo-reading leftovers never reach the résumé: any sentence in a note that talks about the photo itself ("The photo shows...", "The image...", "no certificate visible", "can't see...", "appears to be...") is dropped from the résumé. The achievement itself is not changed.
+- [ ] 33.4 Duplicates are merged: two achievements with the same title (ignoring capitals, spacing, punctuation and a trailing year) and the same month are one entry, keeping the longest note and result; with different dates, the entry uses the newest date. A merged entry appears in one section only.
+- [ ] 33.7 No line ends in "...". A note too long for two lines is cut back to its last whole sentence that fits; if not even one sentence fits, the note is left out. Titles wrap onto two lines; a title too long for two lines is cut at a word and nothing else is added.
+- [ ] 33.8 An achievement in Other (or a custom category) whose title or result clearly says award, medal, trophy, champion, finalist, winner, or 1st/2nd/3rd place goes under Honors & Awards. Otherwise sections follow 32.5.
+- [ ] 33.9 **Before high school:** with a graduation year in Résumé details, achievements dated before 1 August of (graduation year minus 4) are left out by default, and an **Include before high school** tick brings them back. The tick only shows when it would change something, with the count ("4 earlier items left out"). With no graduation year, nothing is left out and nothing is guessed.
+- [ ] 33.10 If Résumé details are empty (no name, email or phone), tapping Export résumé shows a short prompt: "Your résumé has no name or contact details yet." with **Fill in details** (opens the block) and **Export anyway**. Not a block, and shown again each time.
+
+**Polish with AI (needs a sign-in):**
+- [ ] 33.11 **Polish with AI** sends the words of the achievements (title, date, category, organisation, role, result, note), the goal if any, and the name from Résumé details to `api/summary.ts` (the existing route, a new `mode: "resume"`; still 11 functions; costs the same 3 credits as the Me summary). Never photos, never the headshot, never email or phone.
+- [ ] 33.12 It returns: a **résumé summary** (2 to 3 lines, no "I", "my", "you", no weaknesses or advice, résumé tone); for each entry a short **résumé line** (starts with an action verb, no first person, fixed spelling and grammar), its **section** (from the fixed list in 32.5, or the user's own category name), and **merge groups** for near-duplicates ("Scratch Summer Program" twice; "TYE" and "TiE" boot camp).
+- [ ] 33.13 It never invents. Every number and year in a polished line must appear in that entry's own text or date, and every capitalised word must be in the entry's text or be within two letters of one (so "Thaper" can become "Thapar" and "TYE" can become "TiE", but a new school or place is refused). A line that fails, is in the first person, is over its length limit, or points at a number that does not exist is **dropped and the original entry is used**. The summary is held to the same checks. A whole answer that is muddled is refused and nothing changes.
+- [ ] 33.14 The name on the résumé is always the one in Résumé details (or the hello-card name if blank). The AI is told to write no names in lines, and a line containing a different first name is dropped.
+- [ ] 33.15 **Review before anything is used:** a screen listing each entry as Before and After, plus the summary. **Use all** accepts everything; **Use original** on any single line undoes just that line; **Cancel** throws it all away. Nothing is saved or exported until **Use these and export** is tapped.
+- [ ] 33.16 Accepted text is kept on the device as résumé-only text (settings key `resumePolish`). It never changes or replaces the achievement. If an achievement is edited after polishing, that line is marked **changed since polish** and the résumé uses the original words for it until it is polished again. The polished text **is in the backup** (**backup format 5**; formats 1 to 4 still restore) because the user made line-by-line choices on the review screen. "Delete everything" removes it.
+- [ ] 33.18 **Credits:** one Polish run costs 3 credits, charged once, only when the AI answers. Undoing a line, reopening the review screen, cancelling, and exporting again cost nothing.
+- [ ] 33.17 Signed out: Export résumé works as in 33.1 to 33.10, and next to the Polish button it says "Sign in to polish with AI". Under 13 and out of credits behave exactly as for other AI features. MOCK mode with no key gives clearly labelled sample polish so tests never touch the real AI.
+
+### Feature 34: The résumé is easy to find
+
+> **As a student, I want** to see my résumé and what is missing the moment I open Me **so that** I do not have to hunt.
+
+- [ ] 34.1 A **Your résumé** card at the very top of the Me tab: headshot (with Add / Change / Remove), name, and big **Export résumé** and **Polish with AI** buttons. "Include photo", "Best matches for my goal first", "Include before high school", the "didn't fit on 2 pages" note, and Résumé details sit in this card. Everything else on Me comes after it.
+- [ ] 34.2 A **Profile checklist** on that card: Add a photo; Fill in résumé details; Save 5 or more achievements; Set a goal; Export your first résumé. Each line is a button that goes straight to where it is done (the photo picker; the details block, opened; the Timeline tab with the add sheet; Settings at the goal; the Export button). It shows "3 of 5 done" and disappears when all five are done. Done is worked out from what is saved, plus a remembered "exported once". No streaks, no countdowns.
+- [ ] 34.3 After a **new** achievement is saved (not an edit), a one-line bar appears at the bottom of the screen, above the camera button: "Added to your résumé. View it". Tapping View it opens Me. It fades by itself after 6 seconds, never covers the buttons, never blocks, and is not shown while on the Me tab.
+- [ ] 34.4 The what's-new card announces the résumé once (new id in `WHATS_NEW`): headshot, résumé export, polish with AI.
+- [ ] 34.5 **The tabs stay Timeline, Ranked, Scout, Me, in that order**, unless Ari decides otherwise after the proposal. Only the order of things inside Me changes: Your résumé, then Who you are (the profile card), then Everything you've done.
+
+### Feature 35: A friendly question about a profile photo
+
+> **As a new user, I want** to be asked once, kindly, whether to add a photo **so that** my profile feels like mine, and to be left alone if I say no.
+
+- [ ] 35.1 Right after the first successful sign-in, if there is no headshot, a card says "Add a profile photo?" with **Add photo** and **Maybe later**. It sits at the top of the screen and does not block anything.
+- [ ] 35.2 Add photo opens the same picker as the Me tab and saves the same way. Maybe later hides the card.
+- [ ] 35.3 After Maybe later, it is asked **one more time**, once 3 more achievements have been saved since. After that it is never asked again, whatever the answer. A photo added by any route ends the asking.
+- [ ] 35.4 Never shown before sign-in, while the age question is on screen, or in a profile for a child under 13.
+- [ ] 35.5 What was asked and answered is kept on the device only (localStorage `trophy-case.photo-prompt`). People already signed in when this update arrives are asked once, at their next open, if they have no photo. That counts as the first of the two asks.
+
+### Phase 19 tests
+
+- [ ] T19.1 Unit: photo-note sentences are dropped, normal notes are kept; the coaching summary never reaches the résumé model.
+- [ ] T19.2 Unit: duplicate merge (same title and month; case, spacing and punctuation ignored; different months kept apart; one section only).
+- [ ] T19.3 Unit: "..." never appears; sentence-boundary shortening; a note with no short enough sentence is left out.
+- [ ] T19.4 Unit: Other-category awards go to Honors & Awards; ordinary Other stays in Additional Activities.
+- [ ] T19.5 Unit: before-high-school filter (cut-off on 1 August; missing grad year keeps everything; toggle count).
+- [ ] T19.6 Unit: polish parsing: good answer accepted; muddled refused; section not on the list falls back; merge group pointing at a missing number ignored; first-person and "you" lines dropped; over-length dropped.
+- [ ] T19.7 Unit: invented facts rejected: a year or number not in the entry, a new school or place name, a different first name; a typo fix ("Thaper" to "Thapar") accepted.
+- [ ] T19.8 Unit: the route: sign-in needed; request with photos or extra fields refused or ignored; MOCK labelled; credits charged as a summary; the request holds no email, phone or headshot.
+- [ ] T19.9 Unit: stored polish is used only while the achievement is unchanged since (a changed one is reported and uses the original); backup format 5 round-trips it, formats 1 to 4 still restore; deleting everything removes it.
+- [ ] T19.10 Unit: photo prompt rules (first ask, maybe later, second ask after exactly 3 more saved, never again; blocked before sign-in, during the age check, under 13, with a headshot) and the nudge timing (shown on new saves only, hides after 6 seconds, not on Me).
+- [ ] T19.11 E2E: Polish with AI in MOCK shows the review screen with before and after; Use original on one line undoes just it; Cancel exports nothing; confirming exports and stores; the achievement itself is unchanged.
+- [ ] T19.12 E2E: Your résumé card is first on Me; the checklist counts, each line goes to the right place, and it disappears at 5 of 5.
+- [ ] T19.13 E2E: the "View it" bar appears after a new save, opens Me, and is not shown after an edit.
+- [ ] T19.14 E2E: the photo prompt shows once after sign-in, once more after 3 more saves, then never; not signed out; not during the age check.
+- [ ] T19.15 E2E: empty details prompt before export; Export anyway works; signed out shows "Sign in to polish with AI" and export still works.
+- [ ] T19.16 Node ESM check for everything under `src/lib` the server imports (`aiTypes.ts`, `validation.ts` and anything new the polish checks live in).
+
+### Open questions for Ari
+
+All answered by Ari: four tabs and the new Me order; 3 credits once per run (33.18); existing signed-in users asked once, counting toward the limit of two (35.5); polished text in backups with the format bumped (33.16).

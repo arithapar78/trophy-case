@@ -116,7 +116,7 @@ export function measure(text: string, font: FontName, size: number): number {
 
 // Splits text into lines no wider than `width` points. With `maxLines`, the
 // last line ends in "..." if there was more.
-export function wrapText(text: string, width: number, font: FontName, size: number, maxLines = Infinity): string[] {
+export function wrapText(text: string, width: number, font: FontName, size: number, maxLines = Infinity, ellipsis = true): string[] {
   const fits = (s: string) => measure(s, font, size) <= width
   const lines: string[] = []
   let current = ''
@@ -144,8 +144,34 @@ export function wrapText(text: string, width: number, font: FontName, size: numb
   if (lines.length === 0) return []
   if (lines.length <= maxLines) return lines
   const kept = lines.slice(0, maxLines)
+  if (!ellipsis) return kept // cut at a word, nothing added
   let last = kept[maxLines - 1]
   while (last.length > 0 && !fits(`${last}...`)) last = last.slice(0, -1).trimEnd()
   kept[maxLines - 1] = `${last}...`
   return kept
+}
+
+// ---- Cutting text down without a trailing "..." (Phase 19) ----
+
+// Whole sentences of `text` that fit in `maxLines` lines. If not even the
+// first sentence fits, nothing: a half sentence reads worse than none.
+export function fitSentences(text: string, width: number, font: FontName, size: number, maxLines: number): string[] {
+  if (maxLines <= 0 || !text) return []
+  const whole = wrapText(text, width, font, size)
+  if (whole.length <= maxLines) return whole
+  const sentences = text.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? []
+  for (let count = sentences.length - 1; count >= 1; count--) {
+    const lines = wrapText(sentences.slice(0, count).join(' '), width, font, size)
+    if (lines.length <= maxLines) return lines
+  }
+  return []
+}
+
+// One line made of pieces joined by `separator`. Pieces are dropped from the
+// end until it fits ("Captain, Westlake | 1st place" becomes "Captain, Westlake").
+export function fitPieces(pieces: string[], separator: string, width: number, font: FontName, size: number): string {
+  const kept = [...pieces]
+  while (kept.length > 1 && measure(kept.join(separator), font, size) > width) kept.pop()
+  const line = kept.join(separator)
+  return measure(line, font, size) <= width ? line : (wrapText(line, width, font, size, 1, false)[0] ?? '')
 }
