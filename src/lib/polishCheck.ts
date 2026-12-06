@@ -88,18 +88,27 @@ export function inventedFact(text: string, source: string, firstWord: 'check' | 
   return undefined
 }
 
-function commonProblems(text: string, max: number): CheckResult {
+// A quoted name that is in the entry word for word ('How to make your own
+// barometer?') may contain "your" or "my"; that is the project's name, not
+// the line talking to the reader.
+function withoutQuotedSourceNames(text: string, source: string): string {
+  const lowerSource = source.toLowerCase()
+  return text.replace(/['"‘“]([^'"’”]{3,}?)['"’”]/g, (whole, inner: string) => (lowerSource.includes(inner.toLowerCase()) ? '' : whole))
+}
+
+function commonProblems(text: string, max: number, source = ''): CheckResult {
   if (text.length > max) return fail('too long')
   if (/\.\.\.|…/.test(text)) return fail('cut off with dots')
-  if (FIRST_PERSON.test(text)) return fail('first person')
-  if (SECOND_PERSON.test(text)) return fail('second person')
+  const spoken = withoutQuotedSourceNames(text, source)
+  if (FIRST_PERSON.test(spoken)) return fail('first person')
+  if (SECOND_PERSON.test(spoken)) return fail('second person')
   return { ok: true }
 }
 
 // A polished title: a cleaned-up name of the achievement.
 export function checkPolishedTitle(title: string, source: string, studentName: string[] = []): CheckResult {
   if (!title.trim()) return fail('empty')
-  const common = commonProblems(title, MAX_TITLE_LENGTH)
+  const common = commonProblems(title, MAX_TITLE_LENGTH, source)
   if (!common.ok) return common
   const invented = inventedFact(title, source, 'check', studentName)
   return invented ? fail(`added ${invented}`) : { ok: true }
@@ -108,7 +117,7 @@ export function checkPolishedTitle(title: string, source: string, studentName: s
 // A polished line under the title. May be empty (nothing worth saying).
 export function checkPolishedNote(note: string, source: string, studentName: string[] = []): CheckResult {
   if (!note.trim()) return { ok: true }
-  const common = commonProblems(note, MAX_NOTE_LENGTH)
+  const common = commonProblems(note, MAX_NOTE_LENGTH, source)
   if (!common.ok) return common
   const invented = inventedFact(note, source, 'verb', studentName)
   return invented ? fail(`added ${invented}`) : { ok: true }
@@ -122,6 +131,20 @@ export function checkPolishedSummary(summary: string, source: string, studentNam
   if (WEAKNESS.test(summary)) return fail('talks about weaknesses')
   const invented = inventedFact(summary, source, 'any', studentName)
   return invented ? fail(`added ${invented}`) : { ok: true }
+}
+
+// Keeps the first whole sentences that fit in `max` characters. Nothing is
+// cut mid-sentence and nothing is added, so a summary that ran long still
+// says only true things. Returns '' when not even one sentence fits.
+export function trimToWholeSentences(text: string, max: number): string {
+  if (text.length <= max) return text
+  let kept = ''
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const next = kept ? `${kept} ${sentence}` : sentence
+    if (next.length > max) break
+    kept = next
+  }
+  return kept
 }
 
 // The lowercase words of a name, for the checks above. Very short ones are skipped.
