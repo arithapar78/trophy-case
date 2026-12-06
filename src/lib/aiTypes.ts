@@ -177,3 +177,33 @@ export type SummaryResponse =
   | { ok: false; message: string }
 
 export const MAX_STRENGTHS = 5
+
+// ---- Résumé polish (Phase 19) ----
+//
+// Goes to the same /api/summary route as the Me summary, told apart by
+// `mode`. Text only, never photos, never the headshot, never contact details.
+
+export interface ResumePolishRequest {
+  mode: 'resume'
+  name: string // the name on the résumé, so the AI knows not to write another
+  goal: string // may be empty
+  categories: string[] // the user's category names, so a section can be one of theirs
+  achievements: AchievementSummary[]
+}
+
+// One polished entry. It may stand for several achievements that were the same thing.
+export interface PolishedAnswer {
+  sourceIds: string[]
+  title: string
+  note: string
+  section: string // empty means "the usual one for its category"
+}
+
+export interface ResumePolish {
+  summary: string // 2 to 3 lines for the top of the résumé, or empty
+  entries: PolishedAnswer[]
+}
+
+export type ResumePolishResponse =
+  | { ok: true; polish: ResumePolish; mock: boolean }
+  | { ok: false; message: string }

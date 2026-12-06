@@ -27,6 +27,10 @@ import { getRankings } from '../lib/goal'
 import { hasContactDetails, planResume, resumeFileName } from '../lib/resume'
 import { makeResumePdf } from '../lib/resumeExport'
 import { getResumeDetails } from '../lib/resumeDetails'
+import { changedSincePolish, savedFromDraft, type PolishDraft, type SavedPolish } from '../lib/resumePolish'
+import { polishWithAi } from '../lib/resumePolishClient'
+import { clearPolish, getSavedPolish, savePolish } from '../lib/resumePolishStore'
+import ResumePolishReview from './ResumePolishReview'
 import type { Ranking } from '../lib/types'
 import type { ResumeDetails } from '../lib/validation'
 
@@ -54,6 +58,9 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
   const [includeEarly, setIncludeEarly] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [askContact, setAskContact] = useState(false)
+  const [savedPolish, setSavedPolish] = useState<SavedPolish>()
+  const [draft, setDraft] = useState<PolishDraft>()
+  const [polishing, setPolishing] = useState(false)
   const [details, setDetails] = useState<ResumeDetails>()
   const [rankings, setRankings] = useState<Map<string, Ranking>>(new Map())
 
@@ -71,6 +78,7 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     void getHeadshot().then((blob) => setHasHeadshot(blob !== undefined))
     void getResumeDetails().then(setDetails)
     void getRankings().then(setRankings)
+    void getSavedPolish().then(setSavedPolish)
   }, [load])
 
   async function write() {
@@ -108,7 +116,8 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     details,
     fallbackName: displayName,
     // The résumé's own summary comes from Polish with AI (never the coaching summary above).
-    summary: undefined as string | undefined,
+    summary: savedPolish?.summary || undefined,
+    polish: savedPolish,
     includeBeforeHighSchool: includeEarly,
     showPhoto: includePhoto && hasHeadshot,
     categoryOrder: categories,
@@ -128,11 +137,41 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     else void exportResume()
   }
 
-  async function exportResume() {
+  // One Polish run: the only place that costs credits. Everything after it
+  // (the review, undoing lines, exporting again) happens on the phone.
+  async function polish() {
+    setPolishing(true)
+    setError(undefined)
+    try {
+      setDraft(await polishWithAi(achievements, details?.fullName || displayName, goal, categories))
+    } catch (err) {
+      if (err instanceof AiSignInRequiredError) setError('Sign in to use AI. Open Settings to sign in.')
+      else setError(err instanceof AiUnavailableError ? err.message : "The AI didn't work this time. Try again in a minute.")
+    } finally {
+      setPolishing(false)
+    }
+  }
+
+  async function confirmPolish() {
+    if (!draft) return
+    const accepted = savedFromDraft(draft, Date.now())
+    await savePolish(accepted)
+    setSavedPolish(accepted)
+    setDraft(undefined)
+    await exportResume(accepted)
+  }
+
+  async function usePlainWording() {
+    await clearPolish()
+    setSavedPolish(undefined)
+  }
+
+  async function exportResume(polishOverride?: SavedPolish) {
     setAskContact(false)
     setImageNote(undefined)
+    const input = polishOverride ? { ...resumeInput, polish: polishOverride, summary: polishOverride.summary || undefined } : resumeInput
     try {
-      const blob = await makeResumePdf(resumeInput, resumeInput.showPhoto ? await getHeadshot() : undefined)
+      const blob = await makeResumePdf(input, input.showPhoto ? await getHeadshot() : undefined)
       const how = await shareOrDownload(blob, resumeFileName())
       setImageNote(how === 'downloaded' ? 'Résumé saved to your downloads.' : undefined)
     } catch {
@@ -347,6 +386,35 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
                 {resumePlan.omitted} achievement{resumePlan.omitted === 1 ? '' : 's'} didn't fit on 2 pages. The strongest are kept.
               </p>
             )}
+            {user === null ? (
+              <button type="button" data-testid="resume-polish-signin" onClick={onOpenSettings} className="mb-2 min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-ink/15 active:bg-ink/5">
+                Sign in to polish with AI
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="resume-polish"
+                disabled={polishing}
+                onClick={() => void polish()}
+                className="mb-2 min-h-11 w-full rounded-2xl bg-accent px-4 text-sm font-semibold text-white shadow-card disabled:opacity-40 active:scale-[0.98]"
+              >
+                {polishing ? 'Polishing…' : savedPolish ? 'Polish again with AI' : 'Polish with AI'}
+              </button>
+            )}
+            {savedPolish && (
+              <p className="mb-2 text-xs text-ink/60" data-testid="polish-status">
+                Polished {formatDate(todayISO(new Date(savedPolish.writtenAt)))}.
+                {changedSincePolish(achievements, savedPolish) > 0 && (
+                  <span data-testid="polish-changed">
+                    {' '}
+                    {changedSincePolish(achievements, savedPolish)} changed since polish, so the original wording is used for them until you polish again.
+                  </span>
+                )}{' '}
+                <button type="button" data-testid="resume-polish-clear" onClick={() => void usePlainWording()} className="font-semibold text-accent-ink underline">
+                  Go back to original wording
+                </button>
+              </p>
+            )}
             {askContact && (
               <div className="mb-2 rounded-xl bg-accent/15 p-3 text-sm" role="alertdialog" aria-label="No contact details" data-testid="resume-contact-prompt">
                 <p>Your résumé has no name or contact details yet.</p>
@@ -387,6 +455,10 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
           <ResumeDetailsForm onSaved={setDetails} open={detailsOpen} onOpenChange={setDetailsOpen} />
         </div>
       </section>
+
+      {draft && (
+        <ResumePolishReview draft={draft} achievements={achievements} onChange={setDraft} onConfirm={() => void confirmPolish()} onCancel={() => setDraft(undefined)} />
+      )}
 
       {/* Everything, on one page. */}
       <section data-testid="me-list">

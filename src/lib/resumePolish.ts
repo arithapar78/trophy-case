@@ -73,3 +73,76 @@ export function polishedItems(achievements: Achievement[], polish: SavedPolish) 
 export function changedSincePolish(achievements: Achievement[], polish: SavedPolish): number {
   return polishedItems(achievements, polish).changed
 }
+
+// ---- From the AI's answer to the review screen to storage ----
+
+import type { ResumePolish } from './aiTypes'
+
+// One row of the review screen: the original words, the polished words, and
+// whether the user is keeping the polished version.
+export interface DraftEntry {
+  entry: PolishedEntry
+  use: boolean
+}
+
+export interface PolishDraft {
+  summary: string
+  useSummary: boolean
+  entries: DraftEntry[]
+  mock: boolean
+}
+
+// Everything is on by default: "Use all". The user undoes single lines.
+export function buildDraft(answer: ResumePolish, achievements: Achievement[], mock: boolean): PolishDraft {
+  const byId = new Map(achievements.map((a) => [a.id, a]))
+  const entries: DraftEntry[] = []
+  for (const e of answer.entries) {
+    const sources = e.sourceIds.map((id) => byId.get(id)).filter((a): a is Achievement => a !== undefined)
+    if (sources.length !== e.sourceIds.length || sources.length === 0) continue
+    entries.push({
+      use: true,
+      entry: {
+        sourceIds: e.sourceIds,
+        sourceUpdatedAt: Object.fromEntries(sources.map((a) => [a.id, a.updatedAt])),
+        title: e.title,
+        note: e.note,
+        section: e.section,
+      },
+    })
+  }
+  return { summary: answer.summary, useSummary: answer.summary !== '', entries, mock }
+}
+
+// What is kept when the user confirms. A line they undid is simply not stored,
+// so the résumé uses the original wording for it.
+export function savedFromDraft(draft: PolishDraft, now: number): SavedPolish {
+  return {
+    writtenAt: now,
+    summary: draft.useSummary ? draft.summary : '',
+    entries: draft.entries.filter((d) => d.use).map((d) => d.entry),
+  }
+}
+
+// For a backup being restored: keep only what has the right shape.
+export function cleanSavedPolish(raw: unknown): SavedPolish | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const r = raw as Record<string, unknown>
+  if (!Array.isArray(r.entries) || typeof r.writtenAt !== 'number') return undefined
+  const entries: PolishedEntry[] = []
+  for (const e of r.entries) {
+    if (typeof e !== 'object' || e === null) continue
+    const x = e as Record<string, unknown>
+    const ids = Array.isArray(x.sourceIds) ? x.sourceIds.filter((i): i is string => typeof i === 'string') : []
+    const updated = typeof x.sourceUpdatedAt === 'object' && x.sourceUpdatedAt !== null ? (x.sourceUpdatedAt as Record<string, unknown>) : {}
+    if (ids.length === 0 || ids.length > 4 || typeof x.title !== 'string' || typeof x.note !== 'string') continue
+    if (!ids.every((id) => typeof updated[id] === 'number')) continue
+    entries.push({
+      sourceIds: ids,
+      sourceUpdatedAt: Object.fromEntries(ids.map((id) => [id, updated[id] as number])),
+      title: x.title.slice(0, 120),
+      note: x.note.slice(0, 300),
+      section: typeof x.section === 'string' ? x.section.slice(0, 60) : '',
+    })
+  }
+  return { writtenAt: r.writtenAt, summary: typeof r.summary === 'string' ? r.summary.slice(0, 600) : '', entries }
+}

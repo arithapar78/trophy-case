@@ -4,30 +4,13 @@
 // pages, which ones are kept.
 
 import { sanitizeForPdf } from './pdfText'
+import { LAST_SECTION, SECTION_FOR_CATEGORY, SECTION_ORDER, sectionNameFor } from './resumeSections'
 import { layoutResume, MAX_PAGES, type ResumeEntry, type ResumeModel, type ResumeSection } from './resumeLayout'
 import { polishedItems, type SavedPolish } from './resumePolish'
 import type { Achievement, Ranking } from './types'
 import type { ResumeDetails } from './validation'
 
-// How each starter category is titled on a résumé. A custom category keeps its own name.
-const SECTION_FOR_CATEGORY: Record<string, string> = {
-  School: 'Academics',
-  Sports: 'Athletics',
-  Arts: 'Arts',
-  'Community Service': 'Volunteering',
-  Work: 'Experience',
-  'Clubs & Leadership': 'Leadership',
-  Awards: 'Honors & Awards',
-  Other: 'Additional Activities',
-}
-
-// Sections in the order a reader expects; customs follow, then "Additional Activities".
-const SECTION_ORDER = ['Experience', 'Leadership', 'Honors & Awards', 'Academics', 'Athletics', 'Arts', 'Volunteering']
-export const LAST_SECTION = 'Additional Activities'
-
-export function sectionNameFor(category: string): string {
-  return SECTION_FOR_CATEGORY[category] ?? category
-}
+export { LAST_SECTION, sectionNameFor } from './resumeSections'
 
 // 0 for the first section, up; customs sit between the known ones and the last.
 export function sectionRank(section: string, categoryOrder: readonly string[]): number {
@@ -101,27 +84,33 @@ const longest = (values: string[]) => values.reduce((best, v) => (v.length > bes
 // Merges achievements with the same title (ignoring capitals, spaces,
 // punctuation and a trailing year) in the same month. The newest date wins;
 // the fullest note, result, role and organisation are kept.
+// One item for achievements that are the same thing: the newest date wins;
+// the fullest note, result, role and organisation are kept.
+export function mergeGroup(group: Achievement[]): ResumeItem {
+  const ordered = [...group].sort(newestFirst)
+  const first = ordered[0]
+  return {
+    sourceIds: ordered.map((a) => a.id),
+    title: first.title,
+    date: first.date,
+    category: first.category,
+    role: longest(ordered.map((a) => a.role)),
+    organisation: longest(ordered.map((a) => a.organisation)),
+    result: longest(ordered.map((a) => a.result)),
+    note: longest(ordered.map((a) => dropPhotoTalk(a.note))),
+    createdAt: first.createdAt,
+  }
+}
+
+// Merges achievements with the same title (ignoring capitals, spaces,
+// punctuation and a trailing year) in the same month.
 export function mergeDuplicates(achievements: Achievement[]): ResumeItem[] {
   const groups = new Map<string, Achievement[]>()
   for (const a of achievements) {
     const key = `${normalisedTitle(a.title)}|${a.date.slice(0, 7)}`
     groups.set(key, [...(groups.get(key) ?? []), a])
   }
-  return [...groups.values()].map((group) => {
-    const ordered = [...group].sort(newestFirst)
-    const first = ordered[0]
-    return {
-      sourceIds: ordered.map((a) => a.id),
-      title: first.title,
-      date: first.date,
-      category: first.category,
-      role: longest(ordered.map((a) => a.role)),
-      organisation: longest(ordered.map((a) => a.organisation)),
-      result: longest(ordered.map((a) => a.result)),
-      note: longest(ordered.map((a) => dropPhotoTalk(a.note))),
-      createdAt: first.createdAt,
-    }
-  })
+  return [...groups.values()].map(mergeGroup)
 }
 
 // "Won gold at state debate" in Other is an award, whatever it was filed under.

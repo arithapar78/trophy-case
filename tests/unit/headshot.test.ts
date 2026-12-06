@@ -79,11 +79,11 @@ describe('T18.6 backup with a headshot and résumé details', () => {
     expect(await (await getHeadshot())!.text()).toBe('mine')
   })
 
-  it('the backup says format 4', async () => {
-    expect(BACKUP_FORMAT).toBe(4)
+  it('the backup says format 5', async () => {
+    expect(BACKUP_FORMAT).toBe(5)
   })
 
-  it.each([1, 2, 3])('still restores a format %i backup', async (format) => {
+  it.each([1, 2, 3, 4])('still restores a format %i backup', async (format) => {
     const manifest = {
       app: 'trophy-case',
       format,

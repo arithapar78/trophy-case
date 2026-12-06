@@ -11,6 +11,7 @@ import { ensureCategories, getCustomCategories } from './categories'
 import { FALLBACK_CATEGORY, MAX_CATEGORY_LENGTH, type Achievement, type Photo, type Ranking, type RecommendationSet } from './types'
 import { getHeadshot } from './headshot'
 import { cleanResumeDetails } from './validation'
+import { cleanSavedPolish } from './resumePolish'
 import { getGoal, getRecommendations, setGoal, setRecommendations } from './goal'
 
 export const BACKUP_APP = 'trophy-case'
@@ -18,7 +19,9 @@ export const BACKUP_APP = 'trophy-case'
 // quietly drop achievements in a category it did not know, so it is told
 // the backup is from a newer version instead.
 // Format 4 (Phase 18) adds the headshot (headshot.jpg) and résumé details.
-export const BACKUP_FORMAT = 4
+// Format 5 (Phase 19) adds the accepted résumé polish, because the user made
+// line-by-line choices on the review screen and should not lose them.
+export const BACKUP_FORMAT = 5
 
 interface PhotoEntry {
   id: string
@@ -44,6 +47,8 @@ interface Manifest {
   // Added in format 4.
   headshot?: string // file name inside the zip
   resumeDetails?: unknown
+  // Added in format 5.
+  resumePolish?: unknown
 }
 
 export interface BackupSummary {
@@ -93,6 +98,8 @@ export async function buildBackup(): Promise<Blob> {
   }
   const details = await db.settings.get('resumeDetails')
   if (details) manifest.resumeDetails = details.value
+  const polish = await db.settings.get('resumePolish')
+  if (polish) manifest.resumePolish = polish.value
   files['manifest.json'] = new TextEncoder().encode(JSON.stringify(manifest, null, 2))
 
   // Photos are already compressed JPEGs, so store them as-is (level 0).
@@ -191,6 +198,8 @@ export async function restoreBackup(file: Blob): Promise<BackupSummary> {
     if (headshotBytes) {
       await db.settings.put({ key: 'profileHeadshot', value: new Blob([headshotBytes as BlobPart], { type: 'image/jpeg' }) })
     }
+    const polish = cleanSavedPolish(manifest.resumePolish)
+    if (polish) await db.settings.put({ key: 'resumePolish', value: polish })
     if (manifest.resumeDetails) {
       await db.settings.put({ key: 'resumeDetails', value: cleanResumeDetails(manifest.resumeDetails) })
     }
