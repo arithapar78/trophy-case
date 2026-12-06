@@ -4,6 +4,7 @@ import AchievementSheet, { type SheetMode } from './components/AchievementSheet'
 import CameraButton from './components/CameraButton'
 import ConfirmDialog from './components/ConfirmDialog'
 import ResumeNudge from './components/ResumeNudge'
+import PhotoPromptCard from './components/PhotoPromptCard'
 import HelloCard from './components/HelloCard'
 import PhotoViewer from './components/PhotoViewer'
 import MeView from './components/MeView'
@@ -11,13 +12,15 @@ import RankedView from './components/RankedView'
 import ScoutView from './components/ScoutView'
 import SettingsSheet from './components/SettingsSheet'
 import TimelineFilters from './components/TimelineFilters'
-import { confirmUpgrade, refreshAccount, takeBillingResultFromUrl, takeTokenFromUrl } from './lib/account'
+import { confirmUpgrade, refreshAccount, useAccount, takeBillingResultFromUrl, takeTokenFromUrl } from './lib/account'
 import { deleteAchievement, listAchievementsWithPhotos } from './lib/achievements'
 import { categoriesInUse, getCategories } from './lib/categories'
 import { getGoal } from './lib/goal'
 import { NUDGE_MS, nudgeVisible, shouldNudgeAfterSave } from './lib/nudge'
 import { askForPersistentStorage } from './lib/storage'
-import { currentChild, listChildren } from './lib/family'
+import { currentChild, isUnder13, listChildren } from './lib/family'
+import { getHeadshot } from './lib/headshot'
+import { answeredAddedPhoto, answeredMaybeLater, readPhotoPrompt, shouldShowPhotoPrompt, writePhotoPrompt, type PhotoPromptState } from './lib/photoPrompt'
 import ThemeToggle from './components/ThemeToggle'
 import { getName, loadHello, markWhatsNewSeen, setName, type HelloKind } from './lib/welcome'
 import { STARTER_CATEGORIES, type AchievementWithPhotos } from './lib/types'
@@ -44,6 +47,50 @@ export default function App() {
   const [hello, setHello] = useState<{ kind: HelloKind; name: string; askName: boolean }>()
   // Phase 15: whose case is open, shown only once there is more than one.
   const [caseLabel, setCaseLabel] = useState<string>()
+
+  // Phase 19: the one-time-or-twice "Add a profile photo?" question.
+  const account = useAccount()
+  const [photoPrompt, setPhotoPrompt] = useState<PhotoPromptState>(readPhotoPrompt)
+  const [hasHeadshot, setHasHeadshot] = useState<boolean>()
+
+  // A photo added by any route (the Me tab included) ends the asking for good.
+  useEffect(() => {
+    void getHeadshot().then(
+      (blob) => {
+        setHasHeadshot(Boolean(blob))
+        if (blob) {
+          setPhotoPrompt((old) => {
+            if (old.done) return old
+            const next = answeredAddedPhoto(old)
+            writePhotoPrompt(next)
+            return next
+          })
+        }
+      },
+      () => setHasHeadshot(true), // Cannot read storage: do not nag.
+    )
+  }, [view])
+
+  function answerPhotoPrompt(added: boolean) {
+    const next = added ? answeredAddedPhoto(photoPrompt) : answeredMaybeLater(photoPrompt, total)
+    writePhotoPrompt(next)
+    setPhotoPrompt(next)
+    if (added) setHasHeadshot(true)
+  }
+
+  const childProfile = currentChild()
+  const showPhotoPrompt =
+    hasHeadshot === false &&
+    rows !== undefined &&
+    !hello &&
+    shouldShowPhotoPrompt({
+      state: photoPrompt,
+      signedIn: Boolean(account.user),
+      ageCheckOnScreen: false, // The age question only appears while signed out.
+      childUnder13: childProfile ? isUnder13(childProfile) : false,
+      hasHeadshot: false,
+      achievementCount: total,
+    })
 
   // The nudge goes away by itself after a few seconds.
   useEffect(() => {
@@ -199,6 +246,8 @@ export default function App() {
         </button>
         </div>
       </header>
+
+      {showPhotoPrompt && <PhotoPromptCard onAdded={() => answerPhotoPrompt(true)} onLater={() => answerPhotoPrompt(false)} />}
 
       <div className="mb-4 flex rounded-2xl bg-ink/5 p-1" role="tablist" aria-label="View">
         {(['timeline', 'ranked', 'scout', 'me'] as const).map((v) => (

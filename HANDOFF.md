@@ -296,3 +296,11 @@ Requirements are Features 30 to 32 and tests T18.1 to T18.10 in REQUIREMENTS.md 
 - Tests: 292 unit, 84 e2e, green twice with plain `npm test` and `npm run test:e2e`. `jsdom` is now a devDependency, so `theme.test.ts` runs.
 - Follow-up fixes: the headshot and Résumé details also show with zero achievements (only Export stays disabled). If details were never saved, the account email is **not** put on the résumé; a "Not saved yet" hint sits under the prefilled field instead (a kid's résumé should not carry an address they never confirmed).
 - Not done, on purpose: AI polish of bullets (would fold into `api/summary.ts`; ask first). 
+
+## Phase 19: résumé polish, easier to find, photo prompt (built 2026-12-06)
+
+Features 33 to 35, tests T19.1 to T19.16. Built in order: always-on fixes, AI polish, layout, photo prompt; each committed separately (last step below).
+
+- **Photo prompt:** rules in `src/lib/photoPrompt.ts` (pure; state in localStorage `trophy-case.photo-prompt`: `laterCount`, `countAtLater`, `done`). Card is `PhotoPromptCard.tsx`, shown at the top of `App` (pushes content down, blocks nothing). Second ask comes when the achievement count is 3 higher than when "Maybe later" was tapped. A headshot added any way marks it done. Not shown while the hello card is open. Existing signed-in users get the first ask at next open if they have no photo.
+- Tests: 350 unit, 99 e2e, green twice; Node ESM check of `api/summary.ts`, `api/scout.ts`, `api/read-photo.ts` passed. Still 11 functions.
+- Not pushed, not phone-checked.

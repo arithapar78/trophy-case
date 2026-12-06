@@ -745,11 +745,11 @@ What was wrong with the real résumé, and where each problem is fixed: coaching
 
 > **As a new user, I want** to be asked once, kindly, whether to add a photo **so that** my profile feels like mine, and to be left alone if I say no.
 
-- [ ] 35.1 Right after the first successful sign-in, if there is no headshot, a card says "Add a profile photo?" with **Add photo** and **Maybe later**. It sits at the top of the screen and does not block anything.
-- [ ] 35.2 Add photo opens the same picker as the Me tab and saves the same way. Maybe later hides the card.
-- [ ] 35.3 After Maybe later, it is asked **one more time**, once 3 more achievements have been saved since. After that it is never asked again, whatever the answer. A photo added by any route ends the asking.
-- [ ] 35.4 Never shown before sign-in, while the age question is on screen, or in a profile for a child under 13.
-- [ ] 35.5 What was asked and answered is kept on the device only (localStorage `trophy-case.photo-prompt`). People already signed in when this update arrives are asked once, at their next open, if they have no photo. That counts as the first of the two asks.
+- [x] 35.1 Right after the first successful sign-in, if there is no headshot, a card says "Add a profile photo?" with **Add photo** and **Maybe later**. It sits at the top of the screen and does not block anything.
+- [x] 35.2 Add photo opens the same picker as the Me tab and saves the same way. Maybe later hides the card.
+- [x] 35.3 After Maybe later, it is asked **one more time**, once 3 more achievements have been saved since. After that it is never asked again, whatever the answer. A photo added by any route ends the asking.
+- [x] 35.4 Never shown before sign-in, while the age question is on screen, or in a profile for a child under 13.
+- [x] 35.5 What was asked and answered is kept on the device only (localStorage `trophy-case.photo-prompt`). People already signed in when this update arrives are asked once, at their next open, if they have no photo. That counts as the first of the two asks.
 
 ### Phase 19 tests
 
@@ -762,13 +762,13 @@ What was wrong with the real résumé, and where each problem is fixed: coaching
 - [ ] T19.7 Unit: invented facts rejected: a year or number not in the entry, a new school or place name, a different first name; a typo fix ("Thaper" to "Thapar") accepted.
 - [ ] T19.8 Unit: the route: sign-in needed; request with photos or extra fields refused or ignored; MOCK labelled; credits charged as a summary; the request holds no email, phone or headshot.
 - [ ] T19.9 Unit: stored polish is used only while the achievement is unchanged since (a changed one is reported and uses the original); backup format 5 round-trips it, formats 1 to 4 still restore; deleting everything removes it.
-- [ ] T19.10 Unit: photo prompt rules (first ask, maybe later, second ask after exactly 3 more saved, never again; blocked before sign-in, during the age check, under 13, with a headshot) and the nudge timing (shown on new saves only, hides after 6 seconds, not on Me).
+- [x] T19.10 Unit: photo prompt rules (first ask, maybe later, second ask after exactly 3 more saved, never again; blocked before sign-in, during the age check, under 13, with a headshot) and the nudge timing (shown on new saves only, hides after 6 seconds, not on Me).
 - [ ] T19.11 E2E: Polish with AI in MOCK shows the review screen with before and after; Use original on one line undoes just it; Cancel exports nothing; confirming exports and stores; the achievement itself is unchanged.
 - [ ] T19.12 E2E: Your résumé card is first on Me; the checklist counts, each line goes to the right place, and it disappears at 5 of 5.
 - [ ] T19.13 E2E: the "View it" bar appears after a new save, opens Me, and is not shown after an edit.
-- [ ] T19.14 E2E: the photo prompt shows once after sign-in, once more after 3 more saves, then never; not signed out; not during the age check.
+- [x] T19.14 E2E: the photo prompt shows once after sign-in, once more after 3 more saves, then never; not signed out; not during the age check.
 - [ ] T19.15 E2E: empty details prompt before export; Export anyway works; signed out shows "Sign in to polish with AI" and export still works.
-- [ ] T19.16 Node ESM check for everything under `src/lib` the server imports (`aiTypes.ts`, `validation.ts` and anything new the polish checks live in).
+- [x] T19.16 Node ESM check for everything under `src/lib` the server imports (`aiTypes.ts`, `validation.ts` and anything new the polish checks live in).
 
 ### Open questions for Ari
 
