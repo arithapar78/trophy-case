@@ -24,7 +24,8 @@ import {
 import { MAX_GOAL_LENGTH } from '../src/lib/types.js'
 import { categoryListFromRequest, categoryOrFallback, fullCategoryList, LIMITS } from '../src/lib/validation.js'
 
-import { AI_MODEL as MODEL } from './model.js'
+import type Anthropic from '@anthropic-ai/sdk'
+import { realAsk, withRetryRequest } from './aiCall.js'
 export const SCOUT_NAME = 'Scout'
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
@@ -352,23 +353,18 @@ export async function askScout(body: unknown, options: ScoutOptions = {}): Promi
   }
 }
 
-// Loaded only when there is a real key, so MOCK mode never imports the SDK.
+// Scout's reply is prose with <save> and <changes> tags, so it is asked for
+// as plain text (not a tool call). Thinking off and the empty-answer retry
+// come from aiCall.ts.
 async function realCallChat(apiKey: string): Promise<CallChat> {
-  const { default: Anthropic } = await import('@anthropic-ai/sdk')
-  const client = new Anthropic({ apiKey })
-  return async (system, turns) => {
-    const response = await client.messages.create({
-      model: MODEL,
-      max_tokens: 1200,
-      // The system prompt (goal plus every achievement) is the same for each
-      // message in a conversation, so it is cached: repeats are billed at
-      // about a tenth of the normal price. Below the model's minimum cache
-      // size the flag is simply ignored.
-      system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
-      // The block shapes above are exactly what the SDK takes; the cast is
-      // only because our own ModelTurn is a narrower, simpler type.
-      messages: turns as unknown as Parameters<typeof client.messages.create>[0]['messages'],
+  const ask = withRetryRequest(await realAsk(apiKey))
+  return (system, turns) =>
+    ask({
+      system,
+      cacheSystem: true,
+      // The block shapes are exactly what the SDK takes; the cast is only
+      // because our own ModelTurn is a narrower, simpler type.
+      messages: turns as unknown as Anthropic.MessageParam[],
+      maxTokens: 1200,
     })
-    return response.content.map((block) => (block.type === 'text' ? block.text : '')).join('')
-  }
 }

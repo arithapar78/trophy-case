@@ -10,7 +10,7 @@ import { MAX_IMAGE_BASE64_LENGTH, type PhotoDraft, type ReadPhotoRequest, type R
 import { categoryListFromRequest, categoryOrFallback, fullCategoryList } from '../src/lib/validation.js'
 import { isValidISODate } from '../src/lib/dates.js'
 
-import { AI_MODEL as MODEL } from './model.js'
+import { realAsk, withRetryRequest, type ToolSchema } from './aiCall.js'
 
 // Asks the model and returns its raw text answer. Injected so tests can
 // fake it and so MOCK mode never touches the network.
@@ -91,16 +91,23 @@ export async function readPhoto(body: unknown, options: ReadPhotoOptions = {}): 
   }
 }
 
-// Loaded only when there is a real key, so MOCK mode never even imports the SDK.
+const DRAFT_SCHEMA: ToolSchema = {
+  type: 'object',
+  properties: {
+    title: { type: 'string' },
+    category: { type: 'string' },
+    date: { type: ['string', 'null'] },
+    note: { type: 'string' },
+  },
+  required: ['title', 'category', 'date', 'note'],
+}
+
+// Thinking off, a structured answer, and one retry on an empty answer all
+// come from aiCall.ts. (Before, an empty answer became a blank "Achievement".)
 async function realCallModel(apiKey: string): Promise<CallModel> {
-  const { default: Anthropic } = await import('@anthropic-ai/sdk')
-  const client = new Anthropic({ apiKey })
-  return async (imageBase64, prompt) => {
-    const response = await client.messages.create({
-      model: MODEL,
-      // Haiku 5.5 "thinks" first, and thinking counts toward this limit. 300 ran
-      // out before the answer was written, which showed up as a blank "Achievement".
-      max_tokens: 2000,
+  const ask = withRetryRequest(await realAsk(apiKey))
+  return (imageBase64, prompt) =>
+    ask({
       messages: [
         {
           role: 'user',
@@ -110,7 +117,7 @@ async function realCallModel(apiKey: string): Promise<CallModel> {
           ],
         },
       ],
+      maxTokens: 800,
+      schema: DRAFT_SCHEMA,
     })
-    return response.content.map((block) => (block.type === 'text' ? block.text : '')).join('')
-  }
 }

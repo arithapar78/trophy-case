@@ -85,3 +85,50 @@ describe('the features no longer say "muddled" when the model sends nothing', ()
     for (const s of schemas) expect(s).toMatchObject({ type: 'object' })
   })
 })
+
+describe('Scout and the photo read use the same retry', () => {
+  const photoBody = { imageBase64: 'abc', today: '2026-12-06', categories: ['School', 'Other'] }
+  const scoutBody = { goal: 'UCLA', achievements: items, history: [], message: 'What next?', today: '2026-12-06', categories: ['School', 'Other'] }
+
+  it('withRetryRequest keeps the system prompt and messages, and doubles the budget on retry', async () => {
+    const seen: { system?: string; cacheSystem?: boolean; maxTokens: number; messages: unknown }[] = []
+    const ask = async (r: { system?: string; cacheSystem?: boolean; maxTokens: number; messages: unknown }) => {
+      seen.push(r)
+      return seen.length === 1 ? { text: '', truncated: true } : { text: 'hello', truncated: false }
+    }
+    const { withRetryRequest } = await import('../../server/aiCall')
+    const messages = [{ role: 'user' as const, content: 'hi' }]
+    expect(await withRetryRequest(ask)({ system: 'SYS', cacheSystem: true, messages, maxTokens: 1200 })).toBe('hello')
+    expect(seen.map((r) => r.maxTokens)).toEqual([1200, 2400])
+    expect(seen.every((r) => r.system === 'SYS' && r.cacheSystem === true && r.messages === messages)).toBe(true)
+  })
+
+  it('photo read: an empty answer is a plain failure (so no charge), not a blank "Achievement" draft', async () => {
+    const { readPhoto } = await import('../../server/photoRead')
+    const empty = async () => {
+      throw new Error('The model sent back an empty answer.')
+    }
+    const result = await readPhoto(photoBody, { apiKey: 'k', callModel: empty })
+    expect(result).toEqual({ ok: false, message: "The AI couldn't read that photo. Fill it in yourself this time." })
+  })
+
+  it('Scout: an empty answer is a plain message, and a reply with <save> and <changes> still parses', async () => {
+    const { askScout } = await import('../../server/scout')
+    const failed = await askScout(scoutBody, {
+      apiKey: 'k',
+      callChat: async () => {
+        throw new Error('The model sent back an empty answer.')
+      },
+    })
+    expect(failed).toEqual({ ok: false, message: "Scout couldn't answer just now. Check your signal and try again." })
+
+    const good = await askScout(scoutBody, {
+      apiKey: 'k',
+      callChat: async () =>
+        'Lead with your debate results.\n<save>{"title":"Debate Finals","category":"School","date":"2026-05-01","note":"Placed 2nd."}</save>\n<changes>[{"n":1,"field":"title","old":"Debate 1","new":"Debate Finals"}]</changes>',
+    })
+    expect(good.ok && good.reply).toMatch(/debate/i)
+    expect(good.ok && good.proposed?.title).toBe('Debate Finals')
+    expect(good.ok && good.changes?.length).toBe(1)
+  })
+})
