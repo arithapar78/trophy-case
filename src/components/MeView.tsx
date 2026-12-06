@@ -144,20 +144,27 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
 
   if (achievements.length === 0) {
     return (
-      <div className="mt-12 text-center text-ink/70" data-testid="me-empty">
-        <p className="text-lg font-semibold text-ink">Nothing here yet</p>
-        <p className="mt-1 text-sm">Save a few achievements and this page becomes your profile: everything you've done, on one page.</p>
-        <button
-          type="button"
-          data-testid="export-resume"
-          disabled
-          className="mt-4 min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-accent/50 disabled:opacity-40"
-        >
-          Export résumé
-        </button>
-        <p className="mt-2 text-xs" data-testid="resume-empty-note">
-          Add an achievement first.
-        </p>
+      <div className="flex flex-col gap-5">
+        <div className="mt-6 text-center text-ink/70" data-testid="me-empty">
+          <p className="text-lg font-semibold text-ink">Nothing here yet</p>
+          <p className="mt-1 text-sm">Save a few achievements and this page becomes your profile: everything you've done, on one page.</p>
+        </div>
+        {/* Your photo and résumé details can be set up before the first achievement. */}
+        <section className="rounded-[var(--radius-sheet)] bg-surface p-5 shadow-card ring-1 ring-ink/5">
+          <HeadshotPicker name={displayName} onChange={() => void refreshHeadshot()} />
+          <ResumeDetailsForm onSaved={setDetails} />
+          <button
+            type="button"
+            data-testid="export-resume"
+            disabled
+            className="mt-4 min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-accent/50 disabled:opacity-40"
+          >
+            Export résumé
+          </button>
+          <p className="mt-2 text-center text-xs text-ink/60" data-testid="resume-empty-note">
+            Add an achievement first.
+          </p>
+        </section>
       </div>
     )
   }

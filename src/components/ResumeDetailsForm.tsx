@@ -93,6 +93,11 @@ export default function ResumeDetailsForm({ onSaved }: Props) {
                 className="min-h-11 rounded-xl bg-surface px-3 text-base font-normal ring-1 ring-ink/15"
                 aria-invalid={errors[f.key] ? true : undefined}
               />
+              {f.key === 'email' && !hadSaved && values.email && !errors.email && (
+                <span className="text-xs font-normal text-ink/60" data-testid="resume-email-hint">
+                  Not saved yet. This is your account email. Tap Save details to put it on your résumé.
+                </span>
+              )}
               {errors[f.key] && (
                 <span className="text-sm font-normal text-red-600" role="alert">
                   {errors[f.key]}

@@ -37,12 +37,14 @@ export default defineConfig({
       command: 'npm run build && npm run preview -- --port 4173 --strictPort',
       url: 'http://localhost:4173',
       reuseExistingServer: false,
+      // Tests never call the real AI, whatever .env.local holds.
+      env: { FORCE_MOCK_AI: '1' },
     },
     {
       command: 'npx vite build --outDir dist-pro && npx vite preview --outDir dist-pro --port 4174 --strictPort',
       url: 'http://localhost:4174',
       reuseExistingServer: false,
-      env: { ENABLE_PRO: '1' },
+      env: { ENABLE_PRO: '1', FORCE_MOCK_AI: '1' },
     },
   ],
 })

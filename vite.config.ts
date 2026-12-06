@@ -28,7 +28,13 @@ const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { vers
 // .env.local it answers in MOCK mode.
 function localApi(mode: string): Plugin {
   const env = loadEnv(mode, process.cwd(), '')
-  if (env.ANTHROPIC_API_KEY) process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY
+  if (process.env.FORCE_MOCK_AI) {
+    // The test runner sets this so a real key in .env.local (or the shell)
+    // can never make a test call the real AI.
+    delete process.env.ANTHROPIC_API_KEY
+  } else if (env.ANTHROPIC_API_KEY) {
+    process.env.ANTHROPIC_API_KEY = env.ANTHROPIC_API_KEY
+  }
   const handlers = {
     '/api/read-photo': readPhotoHandler,
     '/api/rank': rankHandler,
