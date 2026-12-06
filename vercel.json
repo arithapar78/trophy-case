@@ -2,5 +2,22 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "buildCommand": "npm test && npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "functions": {
+    "api/summary.ts": {
+      "maxDuration": 60
+    },
+    "api/rank.ts": {
+      "maxDuration": 60
+    },
+    "api/recommend.ts": {
+      "maxDuration": 60
+    },
+    "api/scout.ts": {
+      "maxDuration": 60
+    },
+    "api/read-photo.ts": {
+      "maxDuration": 60
+    }
+  }
 }

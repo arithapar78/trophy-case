@@ -94,7 +94,7 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen,
   }
 
   const resumeCard = (
-    <ResumeCard achievements={achievements} categories={categories} goal={goal} onOpenSettings={onOpenSettings} onAddAchievement={onAddAchievement} />
+    <ResumeCard achievements={achievements} categories={categories} goal={goal} onOpenSettings={onOpenSettings} onAddAchievement={onAddAchievement} onEditAchievement={(id) => { const row = rows.find((r) => r.achievement.id === id); if (row) onOpen(row) }} />
   )
 
   if (achievements.length === 0) {

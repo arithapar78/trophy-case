@@ -13,11 +13,11 @@ import {
 } from '../src/lib/aiTypes.js'
 import { MAX_GOAL_LENGTH } from '../src/lib/types.js'
 
-import { AI_MODEL as MODEL } from './model.js'
+import { realCallText, type CallText, type ToolSchema } from './aiCall.js'
 
 // Asks the model a text question and returns its text answer. Injected so
 // tests can fake it and MOCK mode never touches the network.
-export type CallText = (prompt: string, maxTokens?: number) => Promise<string>
+export type { CallText }
 
 export interface AdviceOptions {
   apiKey?: string
@@ -113,6 +113,32 @@ export function salvageObjects(text: string): Record<string, unknown>[] {
   return found
 }
 
+const RANK_SCHEMA: ToolSchema = {
+  type: 'object',
+  properties: {
+    ranks: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { n: { type: 'integer' }, rank: { type: 'integer' }, reason: { type: 'string' } },
+        required: ['n', 'rank', 'reason'],
+      },
+    },
+  },
+  required: ['ranks'],
+}
+
+const RECOMMEND_SCHEMA: ToolSchema = {
+  type: 'object',
+  properties: {
+    suggestions: {
+      type: 'array',
+      items: { type: 'object', properties: { title: { type: 'string' }, why: { type: 'string' } }, required: ['title', 'why'] },
+    },
+  },
+  required: ['suggestions'],
+}
+
 export function parseRanks(text: string, achievements: AchievementSummary[]): RankItem[] {
   const known = new Map(achievements.map((a) => [a.id, a]))
   const seen = new Set<string>()
@@ -152,7 +178,7 @@ export async function rankAchievements(body: unknown, options: AdviceOptions = {
     // Ranking's answer grows with the timeline, unlike recommendations,
     // which are always three. Too small a budget cuts the answer off.
     const room = Math.min(8000, 800 + body.achievements.length * 80)
-    const answer = await callText(rankPrompt(body), room)
+    const answer = await callText(rankPrompt(body), room, RANK_SCHEMA)
     return { ok: true, ranks: parseRanks(answer, body.achievements), mock: false }
   } catch {
     return { ok: false, message: "The AI couldn't rank right now. Try again in a minute." }
@@ -213,23 +239,9 @@ export async function recommendNext(body: unknown, options: AdviceOptions = {}):
 
   const callText = options.callText ?? (await realCallText(options.apiKey))
   try {
-    const answer = await callText(recommendPrompt(body))
+    const answer = await callText(recommendPrompt(body), 1500, RECOMMEND_SCHEMA)
     return { ok: true, suggestions: parseSuggestions(answer), mock: false }
   } catch {
     return { ok: false, message: "The AI couldn't suggest anything right now. Try again in a minute." }
-  }
-}
-
-// Loaded only when there is a real key, so MOCK mode never imports the SDK.
-export async function realCallText(apiKey: string): Promise<CallText> {
-  const { default: Anthropic } = await import('@anthropic-ai/sdk')
-  const client = new Anthropic({ apiKey })
-  return async (prompt, maxTokens = 1500) => {
-    const response = await client.messages.create({
-      model: MODEL,
-      max_tokens: maxTokens,
-      messages: [{ role: 'user', content: prompt }],
-    })
-    return response.content.map((block) => (block.type === 'text' ? block.text : '')).join('')
   }
 }

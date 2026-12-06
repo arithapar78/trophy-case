@@ -86,6 +86,41 @@ test('T19.11 Polish shows before and after, one line can be undone, Cancel expor
   expect(await creditsUsed(page)).toBe(afterRuns)
 })
 
+test('lines the AI left alone are clearly marked "Not polished", and can be edited from the review screen', async ({ page }) => {
+  await setUp(page)
+  // The AI answers for the Scratch entries only; Debate Nationals gets nothing safe.
+  await page.route('**/api/summary', async (route) => {
+    const response = await route.fetch()
+    const json = (await response.json()) as { polish: { entries: { sourceIds: string[]; title: string }[] } }
+    json.polish.entries = json.polish.entries.filter((e) => !/debate/i.test(e.title))
+    await route.fulfill({ response, json })
+  })
+  await page.getByTestId('resume-polish').click()
+  await expect(page.getByTestId('polish-review')).toBeVisible()
+
+  await expect(page.getByTestId('polish-entry')).toHaveCount(1)
+  const kept = page.getByTestId('polish-kept')
+  await expect(kept).toHaveCount(1)
+  await expect(page.getByTestId('polish-kept-section')).toContainText('Not polished, kept as you wrote it (1)')
+  await expect(kept).toContainText('Debate Nationals')
+  await expect(kept).toContainText('Not polished')
+
+  // Edit opens the achievement on top of the review, which stays where it was.
+  await kept.getByTestId('polish-kept-edit').click()
+  const sheet = page.getByRole('dialog', { name: 'Edit achievement' })
+  await expect(sheet).toBeVisible()
+  await sheet.getByLabel('Title').fill('Debate Nationals Finals')
+  await sheet.getByRole('button', { name: 'Save' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('polish-review')).toBeVisible()
+  await expect(page.getByTestId('polish-kept-text')).toContainText('Debate Nationals Finals')
+
+  // Confirming keeps only the polished entry; the other line is never stored.
+  await page.getByTestId('polish-confirm').click()
+  await expect(page.getByTestId('polish-status')).toContainText('Polished')
+  await expect(page.getByTestId('polish-changed')).toHaveCount(0)
+})
+
 test('an achievement edited after polishing is marked "changed since polish"', async ({ page }) => {
   await setUp(page)
   await page.getByTestId('resume-polish').click()

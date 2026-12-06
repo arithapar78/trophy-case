@@ -12,7 +12,8 @@ import {
   type SummaryResponse,
 } from '../src/lib/aiTypes.js'
 import { MAX_GOAL_LENGTH } from '../src/lib/types.js'
-import { realCallText, salvageObjects, type CallText } from './goalAdvice.js'
+import { realCallText, type CallText, type ToolSchema } from './aiCall.js'
+import { salvageObjects } from './goalAdvice.js'
 
 export interface SummaryOptions {
   apiKey?: string
@@ -110,6 +111,22 @@ export function parseSummary(text: string, achievements: AchievementSummary[]): 
   return { text: summaryText, strengths }
 }
 
+const SUMMARY_SCHEMA: ToolSchema = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    strengths: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { name: { type: 'string' }, why: { type: 'string' }, examples: { type: 'array', items: { type: 'integer' } } },
+        required: ['name', 'why', 'examples'],
+      },
+    },
+  },
+  required: ['summary', 'strengths'],
+}
+
 export async function writeSummary(body: unknown, options: SummaryOptions = {}): Promise<SummaryResponse> {
   if (!checkSummaryRequest(body)) return { ok: false, message: "Couldn't read your achievements. Try again." }
   if (body.achievements.length === 0) return { ok: false, message: 'Add an achievement first, then ask for a summary.' }
@@ -117,7 +134,7 @@ export async function writeSummary(body: unknown, options: SummaryOptions = {}):
 
   const callText = options.callText ?? (await realCallText(options.apiKey))
   try {
-    const answer = await callText(summaryPrompt(body), 900)
+    const answer = await callText(summaryPrompt(body), 1500, SUMMARY_SCHEMA)
     const summary = parseSummary(answer, body.achievements)
     if (!summary) return { ok: false, message: "The AI's answer came back muddled. Try again." }
     return { ok: true, summary, mock: false }

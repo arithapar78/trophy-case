@@ -26,11 +26,12 @@ interface Props {
   goal: string
   onOpenSettings: () => void
   onAddAchievement: () => void
+  onEditAchievement: (id: string) => void
 }
 
 // The first thing on the Me tab: your photo, your name, and the big buttons
 // to polish and export your résumé, with a checklist of what is still missing.
-export default function ResumeCard({ achievements, categories, goal, onOpenSettings, onAddAchievement }: Props) {
+export default function ResumeCard({ achievements, categories, goal, onOpenSettings, onAddAchievement, onEditAchievement }: Props) {
   const { user } = useAccount()
   const [displayName, setDisplayName] = useState('')
   const [hasHeadshot, setHasHeadshot] = useState(false)
@@ -305,7 +306,7 @@ export default function ResumeCard({ achievements, categories, goal, onOpenSetti
         <ResumeDetailsForm onSaved={setDetails} open={detailsOpen} onOpenChange={setDetailsOpen} />
       </div>
 
-      {draft && <ResumePolishReview draft={draft} achievements={achievements} onChange={setDraft} onConfirm={() => void confirmPolish()} onCancel={() => setDraft(undefined)} />}
+      {draft && <ResumePolishReview draft={draft} achievements={achievements} onChange={setDraft} onConfirm={() => void confirmPolish()} onCancel={() => setDraft(undefined)} onEditAchievement={onEditAchievement} />}
     </section>
   )
 }
