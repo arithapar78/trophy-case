@@ -6,7 +6,9 @@ import type { Category } from './types.js'
 export interface PhotoDraft {
   title: string
   category: Category
-  date: string // "YYYY-MM-DD"
+  // "YYYY-MM-DD", or "" when the photo shows no readable date. The form then
+  // asks for one instead of guessing.
+  date: string
   note: string
 }
 
@@ -110,6 +112,7 @@ export interface ScoutRequest {
 export interface ProposedAchievement {
   title: string
   category: Category
+  // "" when Scout does not know it; the Save card asks for it.
   date: string
   note: string
   organisation: string

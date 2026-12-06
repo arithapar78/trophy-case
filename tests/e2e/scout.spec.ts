@@ -182,3 +182,31 @@ test('a file Scout cannot read is refused before anything is sent', async ({ pag
   await expect(page.getByTestId('scout-error')).toContainText('pictures, PDFs and plain text')
   expect(calls).toEqual([])
 })
+
+test('a Save offer with no known date asks for the date instead of saving a guess', async ({ page }) => {
+  await page.route('**/api/scout', async (route) => {
+    const response = await route.fetch()
+    const json = (await response.json()) as { proposed?: { date: string } }
+    if (json.proposed) json.proposed.date = ''
+    await route.fulfill({ response, json })
+  })
+  await addQuick(page, 'Existing win', 'School')
+  await signInForTest(page, 'scout-nodate')
+  await page.getByRole('tab', { name: 'Scout' }).click()
+  await page.getByTestId('scout-file').setInputFiles(photoFile('certificate.png'))
+  await page.getByTestId('scout-send').click()
+
+  await expect(page.getByTestId('scout-proposed')).toBeVisible()
+  await expect(page.getByTestId('scout-proposed')).toContainText("I couldn't tell the date. When was this?")
+  await expect(page.getByTestId('scout-proposed')).toContainText('date needed')
+  await expect(page.getByTestId('proposed-save')).toBeDisabled()
+  await expect(page.getByTestId('proposed-save')).toHaveText('Pick a date first')
+
+  await page.getByTestId('proposed-date').fill('2026-06-23')
+  await expect(page.getByTestId('proposed-save')).toBeEnabled()
+  await page.getByTestId('proposed-save').click()
+  await expect(page.getByTestId('scout-proposed')).toHaveCount(0)
+
+  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await expect(page.getByTestId('achievement-card').filter({ hasText: 'certificate.png' })).toContainText('Jun 23, 2026')
+})

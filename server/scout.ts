@@ -136,10 +136,10 @@ How to answer:
 If the conversation or an attached file contains an achievement that is not already on their timeline, offer to save it. To do that, end your reply with a block exactly like this, after your normal answer:
 
 <save>
-{"title": "...", "category": "exactly one of ${categoryListFromRequest(req.categories).join(', ')}", "date": "YYYY-MM-DD", "note": "...", "organisation": "...", "role": "...", "result": "..."}
+{"title": "...", "category": "exactly one of ${categoryListFromRequest(req.categories).join(', ')}", "date": "YYYY-MM-DD or empty", "note": "...", "organisation": "...", "role": "...", "result": "..."}
 </save>
 
-Rules for that block: only when there is a real achievement to add, never more than one per reply, never for something already on the timeline, and every field a string (empty is fine except title, category and date). The date can never be in the future. Say in your normal answer that they can save it, because they will see a card with a Save button. Never pretend you have saved anything: only they can.
+Rules for that block: only when there is a real achievement to add, never more than one per reply, never for something already on the timeline, and every field a string (empty is fine except title and category). The date is the real date of the achievement as YYYY-MM-DD if the photo or conversation shows it; if you do not know it, use an empty string. Never guess a date or use a placeholder: the student is asked for it on the Save card. The date can never be in the future. Say in your normal answer that they can save it, because they will see a card with a Save button. Never pretend you have saved anything: only they can.
 
 If they ask you to change achievements they already have (fix a typo, add a club or a result to several, change a category), answer with your advice and then a block of exact proposed changes:
 
@@ -212,7 +212,8 @@ export function parseScoutReply(text: string, today: string, categories: readonl
   const date = cleanString(raw.date, 10)
   if (!title) return { reply }
   // The same rule the form uses: a date must be real and not in the future.
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || date > today) return { reply }
+  // An empty date is allowed: it means "not known", and the Save card asks.
+  if (date !== '' && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || date > today)) return { reply }
 
   return {
     reply,

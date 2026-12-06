@@ -56,9 +56,10 @@ describe('readPhoto with a model', () => {
   })
 
   it('falls back safely when the answer is odd', () => {
-    expect(parseModelAnswer('nonsense', today)).toEqual({ title: 'Achievement', category: 'Other', date: today, note: '' })
+    // No readable date means an empty date (the form asks), never today.
+    expect(parseModelAnswer('nonsense', today)).toEqual({ title: 'Achievement', category: 'Other', date: '', note: '' })
     expect(parseModelAnswer('{"title":"x","category":"Gaming","date":"2099-01-01","note":5}', today)).toEqual({
-      title: 'x', category: 'Other', date: today, note: '',
+      title: 'x', category: 'Other', date: '', note: '',
     })
     expect(parseModelAnswer(`{"title":"${'t'.repeat(200)}","category":"Arts","date":null,"note":""}`, today).title).toHaveLength(120)
   })
@@ -67,5 +68,18 @@ describe('readPhoto with a model', () => {
     const result = await readPhoto(request, { apiKey: 'test', callModel: async () => { throw new Error('boom') } })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.message).toMatch(/couldn't read/i)
+  })
+})
+
+describe('a photo with no date on it', () => {
+  it('leaves the date empty instead of using today', () => {
+    expect(parseModelAnswer('{"title":"x","category":"Arts","date":null,"note":""}', today).date).toBe('')
+    expect(parseModelAnswer('{"title":"x","category":"Arts","note":""}', today).date).toBe('')
+    expect(parseModelAnswer('{"title":"x","category":"Arts","date":"someday","note":""}', today).date).toBe('')
+    expect(parseModelAnswer('{"title":"x","category":"Arts","date":"2099-01-01","note":""}', today).date).toBe('')
+  })
+
+  it('a date that is shown, real and not in the future is kept', () => {
+    expect(parseModelAnswer('{"title":"x","category":"Arts","date":"2026-05-10","note":""}', today).date).toBe('2026-05-10')
   })
 })

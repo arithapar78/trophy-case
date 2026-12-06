@@ -58,7 +58,8 @@ export function parseModelAnswer(text: string, today: string, categories: readon
   }
   const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 120) : ''
   const note = typeof raw.note === 'string' ? raw.note.trim().slice(0, 500) : ''
-  const date = typeof raw.date === 'string' && isValidISODate(raw.date) && raw.date <= today ? raw.date : today
+  // No readable date means no date: the form asks the person, never a guess.
+  const date = typeof raw.date === 'string' && isValidISODate(raw.date) && raw.date <= today ? raw.date : ''
   return {
     title: title || 'Achievement',
     category: categoryOrFallback(raw.category, categories),

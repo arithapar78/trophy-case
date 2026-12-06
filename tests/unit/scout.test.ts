@@ -403,3 +403,24 @@ describe('the offer survives leaving the tab', () => {
     expect(pendingProposal(messages)).toBeUndefined()
   })
 })
+
+describe('a Save offer whose date is not known', () => {
+  const offer = (date: string) => `Looks worth saving.<save>{"title":"Certificate","category":"Other","date":"${date}","note":"","organisation":"","role":"","result":""}</save>`
+
+  it('keeps the offer with an empty date, so the Save card can ask', () => {
+    const parsed = parseScoutReply(offer(''), TODAY)
+    expect(parsed.proposed?.title).toBe('Certificate')
+    expect(parsed.proposed?.date).toBe('')
+  })
+
+  it('still refuses a malformed or future date, as before', () => {
+    expect(parseScoutReply(offer('soon'), TODAY).proposed).toBeUndefined()
+    expect(parseScoutReply(offer('2999-01-01'), TODAY).proposed).toBeUndefined()
+  })
+
+  it('the prompt tells Scout never to guess or use a placeholder date', () => {
+    const prompt = buildSystemPrompt({ message: 'hi', goal: '', achievements: [], history: [], today: TODAY })
+    expect(prompt).toMatch(/empty string/)
+    expect(prompt).toMatch(/Never guess a date or use a placeholder/)
+  })
+})

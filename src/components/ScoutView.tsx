@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAccount } from '../lib/account'
 import { AiSignInRequiredError, AiUnavailableError } from '../lib/aiClient'
 import { createAchievement } from '../lib/achievements'
+import { todayISO } from '../lib/dates'
 import {
   addScoutMessage,
   askScout,
@@ -73,6 +74,9 @@ export default function ScoutView({
   // tab and coming back does not lose it.
   const offer = pendingProposal(messages)
   const proposed = offer?.proposed
+  // Scout does not guess a date it cannot see: the card asks for one.
+  const [pickedDate, setPickedDate] = useState('')
+  const dateNeeded = proposed !== undefined && proposed.date === '' && pickedDate === ''
   const editOffer = pendingChanges(messages)
   // The achievements by id, so the changes card can show which one each edit
   // is for.
@@ -185,8 +189,9 @@ export default function ScoutView({
   async function answerOffer(save: boolean) {
     if (!offer?.proposed) return
     try {
-      if (save) await createAchievement({ ...offer.proposed })
+      if (save) await createAchievement({ ...offer.proposed, date: offer.proposed.date || pickedDate })
       await resolveProposal(offer.id)
+      setPickedDate('')
       const updated = messages.map((m) => (m.id === offer.id ? { ...m, proposedResolved: true } : m))
       if (save) {
         const note = await addScoutMessage({ role: 'scout', text: `Saved "${offer.proposed.title}" to your timeline.` })
@@ -262,11 +267,27 @@ export default function ScoutView({
           <p className="text-xs font-semibold uppercase tracking-wide text-accent-ink">Add this to your timeline?</p>
           <p className="mt-2 text-sm font-medium" data-testid="proposed-title">{proposed.title}</p>
           <p className="text-sm opacity-70">
-            {proposed.category} · {proposed.date}
+            {proposed.category} · {proposed.date || pickedDate || 'date needed'}
             {proposed.organisation ? ` · ${proposed.organisation}` : ''}
             {proposed.result ? ` · ${proposed.result}` : ''}
           </p>
           {proposed.note && <p className="mt-1 text-sm opacity-70">{proposed.note}</p>}
+          {proposed.date === '' && (
+            <div className="mt-3">
+              <label htmlFor="proposed-date" className="block text-sm font-medium text-amber-800">
+                I couldn't tell the date. When was this?
+              </label>
+              <input
+                id="proposed-date"
+                type="date"
+                data-testid="proposed-date"
+                value={pickedDate}
+                max={todayISO()}
+                onChange={(e) => setPickedDate(e.target.value)}
+                className={`mt-1 w-full rounded-2xl bg-surface px-4 py-3 ring-2 ${pickedDate ? 'ring-ink/10' : 'ring-amber-500'}`}
+              />
+            </div>
+          )}
           <div className="mt-3 flex gap-3">
             <button
               type="button"
@@ -279,10 +300,11 @@ export default function ScoutView({
             <button
               type="button"
               data-testid="proposed-save"
+              disabled={dateNeeded}
               onClick={() => void answerOffer(true)}
-              className="min-h-11 flex-1 rounded-2xl bg-accent text-sm font-semibold text-white shadow-card transition-transform active:scale-[0.98]"
+              className="min-h-11 flex-1 rounded-2xl bg-accent text-sm font-semibold text-white shadow-card transition-transform active:scale-[0.98] disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none"
             >
-              Save it
+              {dateNeeded ? 'Pick a date first' : 'Save it'}
             </button>
           </div>
         </div>

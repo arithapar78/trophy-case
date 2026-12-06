@@ -97,3 +97,38 @@ test('a request with no sign-in is refused before the AI runs', async ({ request
   expect(res.status()).toBe(401)
   expect(await res.json()).toMatchObject({ ok: false, code: 'signin' })
 })
+
+test('no date on the photo: the date stays empty, is highlighted, and Save waits for one', async ({ page }) => {
+  // The AI answers, but the photo shows no readable date.
+  await page.route('**/api/read-photo', async (route) => {
+    const response = await route.fetch()
+    const json = (await response.json()) as { draft: { date: string } }
+    json.draft.date = ''
+    await route.fulfill({ response, json })
+  })
+  await page.getByTestId('camera-input').setInputFiles(photoFile())
+  const sheet = page.getByRole('dialog', { name: 'New achievement' })
+  await sheet.getByRole('button', { name: 'Let AI fill this in' }).click()
+  await expect(sheet.getByLabel('Title')).toHaveValue(/^MOCK/)
+
+  await expect(sheet.getByLabel('Date')).toHaveValue('')
+  await expect(sheet.getByTestId('date-missing')).toHaveText('Date not found on the photo. When was this?')
+  const save = sheet.getByRole('button', { name: 'Pick a date to save' })
+  await expect(save).toBeDisabled()
+
+  // Picking a date clears the warning and lets it save, with that date.
+  await sheet.getByLabel('Date').fill('2026-05-10')
+  await expect(sheet.getByTestId('date-missing')).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('achievement-card')).toContainText('May 10, 2026')
+})
+
+test('a photo that does show a date fills it in with no warning', async ({ page }) => {
+  await page.getByTestId('camera-input').setInputFiles(photoFile())
+  const sheet = page.getByRole('dialog', { name: 'New achievement' })
+  await sheet.getByRole('button', { name: 'Let AI fill this in' }).click()
+  await expect(sheet.getByLabel('Title')).toHaveValue(/^MOCK/)
+  await expect(sheet.getByLabel('Date')).not.toHaveValue('')
+  await expect(sheet.getByTestId('date-missing')).toHaveCount(0)
+})

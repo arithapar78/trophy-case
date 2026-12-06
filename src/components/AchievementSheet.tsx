@@ -84,6 +84,7 @@ export default function AchievementSheet({ mode, categories, onCategoriesChanged
   const [saveError, setSaveError] = useState<string>()
   const [showMore, setShowMore] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [dateNotFound, setDateNotFound] = useState(false)
   const [ai, setAi] = useState<AiState>({ kind: 'idle' })
   const titleRef = useRef<HTMLInputElement>(null)
   const addPhotoRef = useRef<HTMLInputElement>(null)
@@ -119,6 +120,8 @@ export default function AchievementSheet({ mode, categories, onCategoriesChanged
     try {
       const { draft, mock } = await readPhotoWithAi(photo)
       setFields((f) => ({ ...f, title: draft.title, category: draft.category, date: draft.date, note: draft.note || f.note }))
+      // No date on the photo: leave the field empty and ask, rather than guess.
+      setDateNotFound(draft.date === '')
       if (draft.note) setShowMore(true)
       setAi({ kind: 'done', mock })
     } catch (err) {
@@ -148,6 +151,8 @@ export default function AchievementSheet({ mode, categories, onCategoriesChanged
   }, [onClose])
 
   const set = (name: keyof Fields) => (value: string) => setFields((f) => ({ ...f, [name]: value }))
+  // The AI found no date on the photo and none has been picked yet.
+  const needsDate = dateNotFound && fields.date === ''
 
   const firstNewPhoto = photos.find((p): p is Extract<SheetPhoto, { kind: 'new' }> => p.kind === 'new' && !p.error)?.file
   const photoProblems = photos.filter((p) => p.kind === 'new' && p.error)
@@ -155,6 +160,7 @@ export default function AchievementSheet({ mode, categories, onCategoriesChanged
 
   async function save() {
     setSaveError(undefined)
+    if (needsDate) return
     if (photoProblems.length > 0) {
       setErrors((e) => ({ ...e, photos: 'Remove the photos that could not be read, then save.' }))
       return
@@ -266,8 +272,14 @@ export default function AchievementSheet({ mode, categories, onCategoriesChanged
           value={fields.date}
           max={todayISO()}
           onChange={(e) => set('date')(e.target.value)}
-          className={fieldClass}
+          className={needsDate ? `${fieldClass} !ring-2 !ring-amber-500` : fieldClass}
+          aria-describedby={needsDate ? 'date-missing' : undefined}
         />
+        {needsDate && (
+          <p id="date-missing" data-testid="date-missing" role="alert" className="mt-1 text-sm font-medium text-amber-700">
+            Date not found on the photo. When was this?
+          </p>
+        )}
         {errors.date && <p className="mt-1 text-sm text-red-600">{errors.date}</p>}
 
         <button
@@ -310,8 +322,8 @@ export default function AchievementSheet({ mode, categories, onCategoriesChanged
           <button type="button" onClick={onClose} className="min-h-12 flex-1 rounded-2xl font-medium ring-1 ring-ink/15 transition-colors active:bg-ink/5">
             Cancel
           </button>
-          <button type="submit" disabled={saving || stillPreparing} className="min-h-12 flex-1 rounded-2xl bg-accent font-semibold text-white shadow-card transition-transform active:scale-[0.98] disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none">
-            {saving ? 'Saving…' : stillPreparing ? 'Preparing photo…' : 'Save'}
+          <button type="submit" disabled={saving || stillPreparing || needsDate} className="min-h-12 flex-1 rounded-2xl bg-accent font-semibold text-white shadow-card transition-transform active:scale-[0.98] disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none">
+            {saving ? 'Saving…' : stillPreparing ? 'Preparing photo…' : needsDate ? 'Pick a date to save' : 'Save'}
           </button>
         </div>
       </form>
