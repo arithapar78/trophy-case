@@ -20,19 +20,8 @@ import { shareOrDownload } from '../lib/share'
 import type { AchievementWithPhotos } from '../lib/types'
 import { getName } from '../lib/welcome'
 import CreditsNote from './CreditsNote'
-import HeadshotPicker from './HeadshotPicker'
-import ResumeDetailsForm from './ResumeDetailsForm'
+import ResumeCard from './ResumeCard'
 import { getHeadshot } from '../lib/headshot'
-import { getRankings } from '../lib/goal'
-import { hasContactDetails, planResume, resumeFileName } from '../lib/resume'
-import { makeResumePdf } from '../lib/resumeExport'
-import { getResumeDetails } from '../lib/resumeDetails'
-import { changedSincePolish, savedFromDraft, type PolishDraft, type SavedPolish } from '../lib/resumePolish'
-import { polishWithAi } from '../lib/resumePolishClient'
-import { clearPolish, getSavedPolish, savePolish } from '../lib/resumePolishStore'
-import ResumePolishReview from './ResumePolishReview'
-import type { Ranking } from '../lib/types'
-import type { ResumeDetails } from '../lib/validation'
 
 interface Props {
   rows: AchievementWithPhotos[]
@@ -40,29 +29,18 @@ interface Props {
   goal: string
   onOpenSettings: () => void
   onOpen: (row: AchievementWithPhotos) => void
+  onAddAchievement: () => void
 }
 
 // The fourth tab: who you are, on one page. The profile card at the top
 // (summary, strengths, totals, a chart of categories), then every
 // achievement grouped by category. The summary is written only on a tap.
-export default function MeView({ rows, categories, goal, onOpenSettings, onOpen }: Props) {
+export default function MeView({ rows, categories, goal, onOpenSettings, onOpen, onAddAchievement }: Props) {
   const { user } = useAccount()
   const [saved, setSaved] = useState<SavedSummary>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [imageNote, setImageNote] = useState<string>()
-  const [displayName, setDisplayName] = useState('')
-  const [hasHeadshot, setHasHeadshot] = useState(false)
-  const [includePhoto, setIncludePhoto] = useState(false) // off every time: many US résumés leave photos out
-  const [goalFirst, setGoalFirst] = useState(true)
-  const [includeEarly, setIncludeEarly] = useState(false)
-  const [detailsOpen, setDetailsOpen] = useState(false)
-  const [askContact, setAskContact] = useState(false)
-  const [savedPolish, setSavedPolish] = useState<SavedPolish>()
-  const [draft, setDraft] = useState<PolishDraft>()
-  const [polishing, setPolishing] = useState(false)
-  const [details, setDetails] = useState<ResumeDetails>()
-  const [rankings, setRankings] = useState<Map<string, Ranking>>(new Map())
 
   const achievements = rows.map((r) => r.achievement)
   const totals = profileTotals(achievements)
@@ -74,11 +52,6 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
   const load = useCallback(async () => setSaved(await getSavedSummary()), [])
   useEffect(() => {
     void load()
-    void getName().then(setDisplayName)
-    void getHeadshot().then((blob) => setHasHeadshot(blob !== undefined))
-    void getResumeDetails().then(setDetails)
-    void getRankings().then(setRankings)
-    void getSavedPolish().then(setSavedPolish)
   }, [load])
 
   async function write() {
@@ -106,79 +79,6 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     }
   }
 
-  // What goes on the résumé. The same plan drives the note under the button
-  // and the file itself, so the note is never out of step with the file.
-  const resumeInput = {
-    achievements,
-    rankings,
-    goal,
-    goalFirst,
-    details,
-    fallbackName: displayName,
-    // The résumé's own summary comes from Polish with AI (never the coaching summary above).
-    summary: savedPolish?.summary || undefined,
-    polish: savedPolish,
-    includeBeforeHighSchool: includeEarly,
-    showPhoto: includePhoto && hasHeadshot,
-    categoryOrder: categories,
-  }
-  const resumePlan = achievements.length > 0 ? planResume(resumeInput) : undefined
-  const canRankByGoal = goal.trim() !== '' && rankings.size > 0
-
-  async function refreshHeadshot() {
-    const photo = await getHeadshot()
-    setHasHeadshot(photo !== undefined)
-    if (!photo) setIncludePhoto(false)
-  }
-
-  // Tapping Export with no name or contact details asks first, every time.
-  function exportClicked() {
-    if (!hasContactDetails(details, displayName)) setAskContact(true)
-    else void exportResume()
-  }
-
-  // One Polish run: the only place that costs credits. Everything after it
-  // (the review, undoing lines, exporting again) happens on the phone.
-  async function polish() {
-    setPolishing(true)
-    setError(undefined)
-    try {
-      setDraft(await polishWithAi(achievements, details?.fullName || displayName, goal, categories))
-    } catch (err) {
-      if (err instanceof AiSignInRequiredError) setError('Sign in to use AI. Open Settings to sign in.')
-      else setError(err instanceof AiUnavailableError ? err.message : "The AI didn't work this time. Try again in a minute.")
-    } finally {
-      setPolishing(false)
-    }
-  }
-
-  async function confirmPolish() {
-    if (!draft) return
-    const accepted = savedFromDraft(draft, Date.now())
-    await savePolish(accepted)
-    setSavedPolish(accepted)
-    setDraft(undefined)
-    await exportResume(accepted)
-  }
-
-  async function usePlainWording() {
-    await clearPolish()
-    setSavedPolish(undefined)
-  }
-
-  async function exportResume(polishOverride?: SavedPolish) {
-    setAskContact(false)
-    setImageNote(undefined)
-    const input = polishOverride ? { ...resumeInput, polish: polishOverride, summary: polishOverride.summary || undefined } : resumeInput
-    try {
-      const blob = await makeResumePdf(input, input.showPhoto ? await getHeadshot() : undefined)
-      const how = await shareOrDownload(blob, resumeFileName())
-      setImageNote(how === 'downloaded' ? 'Résumé saved to your downloads.' : undefined)
-    } catch {
-      setImageNote("Couldn't make the résumé on this device.")
-    }
-  }
-
   async function saveImage() {
     setImageNote(undefined)
     try {
@@ -193,29 +93,18 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     }
   }
 
+  const resumeCard = (
+    <ResumeCard achievements={achievements} categories={categories} goal={goal} onOpenSettings={onOpenSettings} onAddAchievement={onAddAchievement} />
+  )
+
   if (achievements.length === 0) {
     return (
       <div className="flex flex-col gap-5">
-        <div className="mt-6 text-center text-ink/70" data-testid="me-empty">
+        {resumeCard}
+        <div className="mt-2 text-center text-ink/70" data-testid="me-empty">
           <p className="text-lg font-semibold text-ink">Nothing here yet</p>
           <p className="mt-1 text-sm">Save a few achievements and this page becomes your profile: everything you've done, on one page.</p>
         </div>
-        {/* Your photo and résumé details can be set up before the first achievement. */}
-        <section className="rounded-[var(--radius-sheet)] bg-surface p-5 shadow-card ring-1 ring-ink/5">
-          <HeadshotPicker name={displayName} onChange={() => void refreshHeadshot()} />
-          <ResumeDetailsForm onSaved={setDetails} open={detailsOpen} onOpenChange={setDetailsOpen} />
-          <button
-            type="button"
-            data-testid="export-resume"
-            disabled
-            className="mt-4 min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-accent/50 disabled:opacity-40"
-          >
-            Export résumé
-          </button>
-          <p className="mt-2 text-center text-xs text-ink/60" data-testid="resume-empty-note">
-            Add an achievement first.
-          </p>
-        </section>
       </div>
     )
   }
@@ -224,6 +113,8 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
 
   return (
     <div className="flex flex-col gap-5">
+      {resumeCard}
+
       {/* The profile card. The picture made by "Save as image" is drawn from
           the same numbers in src/lib/profileCard.ts. */}
       <section className="overflow-hidden rounded-[var(--radius-sheet)] bg-surface shadow-card ring-1 ring-ink/5" data-testid="profile-card">
@@ -253,9 +144,6 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
         </dl>
 
         <div className="px-5 pb-5 pt-4">
-          <div className="mb-4">
-            <HeadshotPicker name={displayName} onChange={() => void refreshHeadshot()} />
-          </div>
           {saved ? (
             <div data-testid="profile-summary">
               <p className="leading-relaxed">{saved.text}</p>
@@ -356,95 +244,6 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
           >
             Export my profile (with proof)
           </button>
-          <div className="mt-2 rounded-2xl p-3 ring-1 ring-ink/10" data-testid="resume-box">
-            {hasHeadshot && (
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" className="h-5 w-5" data-testid="resume-include-photo" checked={includePhoto} onChange={(e) => setIncludePhoto(e.target.checked)} />
-                Include photo
-              </label>
-            )}
-            {canRankByGoal && (
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" className="h-5 w-5" data-testid="resume-goal-first" checked={goalFirst} onChange={(e) => setGoalFirst(e.target.checked)} />
-                Best matches for my goal first
-              </label>
-            )}
-            {resumePlan && resumePlan.beforeHighSchool > 0 && (
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <input type="checkbox" className="h-5 w-5" data-testid="resume-include-early" checked={includeEarly} onChange={(e) => setIncludeEarly(e.target.checked)} />
-                <span>
-                  Include before high school
-                  <span className="block text-xs text-ink/60" data-testid="resume-early-count">
-                    {resumePlan.beforeHighSchool} earlier item{resumePlan.beforeHighSchool === 1 ? '' : 's'}
-                    {includeEarly ? ' included' : ' left out'}
-                  </span>
-                </span>
-              </label>
-            )}
-            {resumePlan && resumePlan.omitted > 0 && (
-              <p className="mb-2 rounded-xl bg-accent/15 p-3 text-sm" role="status" data-testid="resume-omitted">
-                {resumePlan.omitted} achievement{resumePlan.omitted === 1 ? '' : 's'} didn't fit on 2 pages. The strongest are kept.
-              </p>
-            )}
-            {user === null ? (
-              <button type="button" data-testid="resume-polish-signin" onClick={onOpenSettings} className="mb-2 min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-ink/15 active:bg-ink/5">
-                Sign in to polish with AI
-              </button>
-            ) : (
-              <button
-                type="button"
-                data-testid="resume-polish"
-                disabled={polishing}
-                onClick={() => void polish()}
-                className="mb-2 min-h-11 w-full rounded-2xl bg-accent px-4 text-sm font-semibold text-white shadow-card disabled:opacity-40 active:scale-[0.98]"
-              >
-                {polishing ? 'Polishing…' : savedPolish ? 'Polish again with AI' : 'Polish with AI'}
-              </button>
-            )}
-            {savedPolish && (
-              <p className="mb-2 text-xs text-ink/60" data-testid="polish-status">
-                Polished {formatDate(todayISO(new Date(savedPolish.writtenAt)))}.
-                {changedSincePolish(achievements, savedPolish) > 0 && (
-                  <span data-testid="polish-changed">
-                    {' '}
-                    {changedSincePolish(achievements, savedPolish)} changed since polish, so the original wording is used for them until you polish again.
-                  </span>
-                )}{' '}
-                <button type="button" data-testid="resume-polish-clear" onClick={() => void usePlainWording()} className="font-semibold text-accent-ink underline">
-                  Go back to original wording
-                </button>
-              </p>
-            )}
-            {askContact && (
-              <div className="mb-2 rounded-xl bg-accent/15 p-3 text-sm" role="alertdialog" aria-label="No contact details" data-testid="resume-contact-prompt">
-                <p>Your résumé has no name or contact details yet.</p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    data-testid="resume-fill-details"
-                    onClick={() => {
-                      setAskContact(false)
-                      setDetailsOpen(true)
-                    }}
-                    className="min-h-11 flex-1 rounded-2xl bg-accent px-3 font-semibold text-white"
-                  >
-                    Fill in details
-                  </button>
-                  <button type="button" data-testid="resume-export-anyway" onClick={() => void exportResume()} className="min-h-11 flex-1 rounded-2xl px-3 font-semibold ring-1 ring-ink/15">
-                    Export anyway
-                  </button>
-                </div>
-              </div>
-            )}
-            <button
-              type="button"
-              data-testid="export-resume"
-              onClick={exportClicked}
-              className="min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-accent/50 active:bg-accent/15"
-            >
-              Export résumé
-            </button>
-          </div>
           {error && (
             <p className="mt-2 text-sm text-red-600" role="alert">
               {error}
@@ -452,13 +251,8 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
           )}
           {imageNote && <p className="mt-2 text-sm text-ink/60">{imageNote}</p>}
           <CreditsNote />
-          <ResumeDetailsForm onSaved={setDetails} open={detailsOpen} onOpenChange={setDetailsOpen} />
         </div>
       </section>
-
-      {draft && (
-        <ResumePolishReview draft={draft} achievements={achievements} onChange={setDraft} onConfirm={() => void confirmPolish()} onCancel={() => setDraft(undefined)} />
-      )}
 
       {/* Everything, on one page. */}
       <section data-testid="me-list">

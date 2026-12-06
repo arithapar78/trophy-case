@@ -12,3 +12,13 @@ export async function getResumeDetails(): Promise<ResumeDetails | undefined> {
 export async function saveResumeDetails(details: ResumeDetails): Promise<void> {
   await db.settings.put({ key: 'resumeDetails', value: details })
 }
+
+// Remembers that a résumé was exported once, for the profile checklist.
+export async function getResumeExportedAt(): Promise<number | undefined> {
+  const row = await db.settings.get('resumeExportedAt')
+  return typeof row?.value === 'number' ? row.value : undefined
+}
+
+export async function markResumeExported(now: number = Date.now()): Promise<void> {
+  await db.settings.put({ key: 'resumeExportedAt', value: now })
+}

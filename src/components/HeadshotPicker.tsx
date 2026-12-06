@@ -101,6 +101,7 @@ export default function HeadshotPicker({ name, onChange }: Props) {
         type="file"
         accept="image/*"
         className="hidden"
+        id="headshot-file"
         data-testid="headshot-input"
         onChange={(e) => {
           void picked(e.target.files?.[0])

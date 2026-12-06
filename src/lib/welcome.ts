@@ -8,8 +8,9 @@ import { cleanName } from './validation'
 // Change `id` whenever `items` changes. A new id is what makes the card
 // show again on every device that saw the old one.
 export const WHATS_NEW = {
-  id: '2026-11-appearance',
+  id: '2026-12-resume',
   items: [
+    { title: 'Your résumé', text: 'The top of the Me tab is now your résumé: add a profile photo, fill in your details, and export a clean PDF. Polish with AI tidies the wording and shows you every change before anything is used.' },
     { title: 'Light or dark', text: 'Tap the sun or moon next to Settings to switch between light and dark.' },
     { title: 'Family', text: 'Keep a separate trophy case for each of your kids. Settings, then Family. For a child under 13, AI stays off until you give permission.' },
     { title: 'AI credits', text: 'Each account gets a monthly allowance of AI credits. See how many are left in Settings. They refill on the 1st.' },

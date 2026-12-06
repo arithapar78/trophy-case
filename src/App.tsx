@@ -3,6 +3,7 @@ import AchievementCard from './components/AchievementCard'
 import AchievementSheet, { type SheetMode } from './components/AchievementSheet'
 import CameraButton from './components/CameraButton'
 import ConfirmDialog from './components/ConfirmDialog'
+import ResumeNudge from './components/ResumeNudge'
 import HelloCard from './components/HelloCard'
 import PhotoViewer from './components/PhotoViewer'
 import MeView from './components/MeView'
@@ -14,6 +15,7 @@ import { confirmUpgrade, refreshAccount, takeBillingResultFromUrl, takeTokenFrom
 import { deleteAchievement, listAchievementsWithPhotos } from './lib/achievements'
 import { categoriesInUse, getCategories } from './lib/categories'
 import { getGoal } from './lib/goal'
+import { NUDGE_MS, nudgeVisible, shouldNudgeAfterSave } from './lib/nudge'
 import { askForPersistentStorage } from './lib/storage'
 import { currentChild, listChildren } from './lib/family'
 import ThemeToggle from './components/ThemeToggle'
@@ -33,6 +35,8 @@ export default function App() {
   const [loadError, setLoadError] = useState<string>()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [view, setView] = useState<'timeline' | 'ranked' | 'scout' | 'me'>('timeline')
+  // When a new achievement was last saved, for the one-line nudge to the résumé.
+  const [nudgeAt, setNudgeAt] = useState<number>()
   const [allRows, setAllRows] = useState<AchievementWithPhotos[]>([])
   const [goal, setGoal] = useState('')
   const [categories, setCategories] = useState<string[]>([])
@@ -40,6 +44,13 @@ export default function App() {
   const [hello, setHello] = useState<{ kind: HelloKind; name: string; askName: boolean }>()
   // Phase 15: whose case is open, shown only once there is more than one.
   const [caseLabel, setCaseLabel] = useState<string>()
+
+  // The nudge goes away by itself after a few seconds.
+  useEffect(() => {
+    if (nudgeAt === undefined) return
+    const timer = setTimeout(() => setNudgeAt(undefined), NUDGE_MS)
+    return () => clearTimeout(timer)
+  }, [nudgeAt])
 
   useEffect(() => {
     if (listChildren().length === 0) return
@@ -237,6 +248,10 @@ export default function App() {
             goal={goal}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpen={(row) => setSheet({ kind: 'edit', row })}
+            onAddAchievement={() => {
+              setView('timeline')
+              setSheet({ kind: 'add' })
+            }}
           />
         )}
         {view === 'timeline' && rows && rows.length === 0 && total === 0 && (
@@ -273,6 +288,15 @@ export default function App() {
         onAddWithoutPhoto={() => setSheet({ kind: 'add' })}
       />
 
+      {nudgeVisible(nudgeAt, Date.now(), view) && !sheet && (
+        <ResumeNudge
+          onView={() => {
+            setNudgeAt(undefined)
+            setView('me')
+          }}
+        />
+      )}
+
       {sheet && (
         <AchievementSheet
           mode={sheet}
@@ -284,6 +308,7 @@ export default function App() {
             setSettingsOpen(true)
           }}
           onSaved={() => {
+            if (shouldNudgeAfterSave(sheet.kind === 'add' ? 'add' : 'edit')) setNudgeAt(Date.now())
             setSheet(undefined)
             // Ask the phone to keep our storage. Only matters once there is
             // something worth keeping, so it happens on the first save.
