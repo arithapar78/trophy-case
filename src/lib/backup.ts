@@ -9,13 +9,16 @@ import { unzipSync, zipSync } from 'fflate'
 import { db } from './db'
 import { ensureCategories, getCustomCategories } from './categories'
 import { FALLBACK_CATEGORY, MAX_CATEGORY_LENGTH, type Achievement, type Photo, type Ranking, type RecommendationSet } from './types'
+import { getHeadshot } from './headshot'
+import { cleanResumeDetails } from './validation'
 import { getGoal, getRecommendations, setGoal, setRecommendations } from './goal'
 
 export const BACKUP_APP = 'trophy-case'
 // Format 3 (Phase 9) adds the user's own categories. An older app would
 // quietly drop achievements in a category it did not know, so it is told
 // the backup is from a newer version instead.
-export const BACKUP_FORMAT = 3
+// Format 4 (Phase 18) adds the headshot (headshot.jpg) and résumé details.
+export const BACKUP_FORMAT = 4
 
 interface PhotoEntry {
   id: string
@@ -38,6 +41,9 @@ interface Manifest {
   recommendations?: RecommendationSet
   // Added in format 3.
   customCategories?: string[]
+  // Added in format 4.
+  headshot?: string // file name inside the zip
+  resumeDetails?: unknown
 }
 
 export interface BackupSummary {
@@ -80,6 +86,13 @@ export async function buildBackup(): Promise<Blob> {
     recommendations: await getRecommendations(),
     customCategories: await getCustomCategories(),
   }
+  const headshot = await getHeadshot()
+  if (headshot) {
+    files['headshot.jpg'] = new Uint8Array(await headshot.arrayBuffer())
+    manifest.headshot = 'headshot.jpg'
+  }
+  const details = await db.settings.get('resumeDetails')
+  if (details) manifest.resumeDetails = details.value
   files['manifest.json'] = new TextEncoder().encode(JSON.stringify(manifest, null, 2))
 
   // Photos are already compressed JPEGs, so store them as-is (level 0).
@@ -173,6 +186,14 @@ export async function restoreBackup(file: Blob): Promise<BackupSummary> {
     await db.rankings.bulkPut(rankings)
     if (typeof manifest.goal === 'string' && manifest.goal) await setGoal(manifest.goal)
     if (manifest.recommendations?.items) await setRecommendations(manifest.recommendations)
+    // A backup with no headshot or details leaves the ones already here alone.
+    const headshotBytes = manifest.headshot ? unzipped[manifest.headshot] : undefined
+    if (headshotBytes) {
+      await db.settings.put({ key: 'profileHeadshot', value: new Blob([headshotBytes as BlobPart], { type: 'image/jpeg' }) })
+    }
+    if (manifest.resumeDetails) {
+      await db.settings.put({ key: 'resumeDetails', value: cleanResumeDetails(manifest.resumeDetails) })
+    }
   })
 
   return { achievements: achievements.length, photos: photos.length }

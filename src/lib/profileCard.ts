@@ -42,6 +42,8 @@ export function profileCardFileName(now: Date = new Date()): string {
 }
 
 export interface CardData {
+  // Phase 18: a decoded headshot, drawn as a circle in the header band.
+  headshot?: ImageBitmap | HTMLImageElement
   summary?: ProfileSummary
   totals: ProfileTotals
   bars: CategoryBar[]
@@ -89,6 +91,22 @@ export function drawProfileCard(data: CardData): Promise<Blob> {
   ctx.fillText('TROPHY CASE', pad, 90)
   ctx.font = font(800, 76)
   ctx.fillText('Who I am', pad, 170)
+  if (data.headshot) {
+    const radius = 72
+    const cx = CARD_WIDTH - pad - radius
+    const cy = 112
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.drawImage(data.headshot, cx - radius, cy - radius, radius * 2, radius * 2)
+    ctx.restore()
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 6
+    ctx.beginPath()
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+    ctx.stroke()
+  }
 
   // Totals: three big numbers on a white card overlapping the band.
   let y = 220

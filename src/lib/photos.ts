@@ -74,3 +74,34 @@ export async function prepareForStorage(
   if (!blob) throw new Error("Couldn't process that photo.")
   return { blob, width, height }
 }
+
+// ---- Headshot (Phase 18) ----
+
+export const HEADSHOT_SIDE = 600
+
+// The biggest centred square inside a picture: where to start cutting
+// (sx, sy) and how long each side is.
+export function centredSquare(width: number, height: number) {
+  const size = Math.min(width, height)
+  return { sx: Math.floor((width - size) / 2), sy: Math.floor((height - size) / 2), size }
+}
+
+// Crops to a centred square and shrinks to `side` px. Re-encoding as a JPEG
+// drops the original's EXIF, the same as prepareForStorage.
+export async function prepareHeadshot(file: Blob, side: number = HEADSHOT_SIDE): Promise<PreparedPhoto> {
+  const source = await decode(file)
+  const { sx, sy, size } = centredSquare(source.width, source.height)
+  const out = Math.min(side, size)
+
+  const canvas = document.createElement('canvas')
+  canvas.width = out
+  canvas.height = out
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error("Couldn't process that photo.")
+  ctx.drawImage(source, sx, sy, size, size, 0, 0, out, out)
+  if ('close' in source) source.close()
+
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY))
+  if (!blob) throw new Error("Couldn't process that photo.")
+  return { blob, width: out, height: out }
+}

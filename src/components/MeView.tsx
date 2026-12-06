@@ -20,6 +20,15 @@ import { shareOrDownload } from '../lib/share'
 import type { AchievementWithPhotos } from '../lib/types'
 import { getName } from '../lib/welcome'
 import CreditsNote from './CreditsNote'
+import HeadshotPicker from './HeadshotPicker'
+import ResumeDetailsForm from './ResumeDetailsForm'
+import { getHeadshot } from '../lib/headshot'
+import { getRankings } from '../lib/goal'
+import { planResume, resumeFileName } from '../lib/resume'
+import { makeResumePdf } from '../lib/resumeExport'
+import { getResumeDetails } from '../lib/resumeDetails'
+import type { Ranking } from '../lib/types'
+import type { ResumeDetails } from '../lib/validation'
 
 interface Props {
   rows: AchievementWithPhotos[]
@@ -38,6 +47,12 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [imageNote, setImageNote] = useState<string>()
+  const [displayName, setDisplayName] = useState('')
+  const [hasHeadshot, setHasHeadshot] = useState(false)
+  const [includePhoto, setIncludePhoto] = useState(false) // off every time: many US résumés leave photos out
+  const [goalFirst, setGoalFirst] = useState(true)
+  const [details, setDetails] = useState<ResumeDetails>()
+  const [rankings, setRankings] = useState<Map<string, Ranking>>(new Map())
 
   const achievements = rows.map((r) => r.achievement)
   const totals = profileTotals(achievements)
@@ -49,6 +64,10 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
   const load = useCallback(async () => setSaved(await getSavedSummary()), [])
   useEffect(() => {
     void load()
+    void getName().then(setDisplayName)
+    void getHeadshot().then((blob) => setHasHeadshot(blob !== undefined))
+    void getResumeDetails().then(setDetails)
+    void getRankings().then(setRankings)
   }, [load])
 
   async function write() {
@@ -76,10 +95,46 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
     }
   }
 
+  // What goes on the résumé. The same plan drives the note under the button
+  // and the file itself, so the note is never out of step with the file.
+  const resumeInput = {
+    achievements,
+    rankings,
+    goal,
+    goalFirst,
+    details,
+    fallbackName: displayName,
+    summary: saved?.text,
+    showPhoto: includePhoto && hasHeadshot,
+    categoryOrder: categories,
+  }
+  const resumePlan = achievements.length > 0 ? planResume(resumeInput) : undefined
+  const canRankByGoal = goal.trim() !== '' && rankings.size > 0
+
+  async function refreshHeadshot() {
+    const photo = await getHeadshot()
+    setHasHeadshot(photo !== undefined)
+    if (!photo) setIncludePhoto(false)
+  }
+
+  async function exportResume() {
+    setImageNote(undefined)
+    try {
+      const blob = await makeResumePdf(resumeInput, resumeInput.showPhoto ? await getHeadshot() : undefined)
+      const how = await shareOrDownload(blob, resumeFileName())
+      setImageNote(how === 'downloaded' ? 'Résumé saved to your downloads.' : undefined)
+    } catch {
+      setImageNote("Couldn't make the résumé on this device.")
+    }
+  }
+
   async function saveImage() {
     setImageNote(undefined)
     try {
-      const blob = await drawProfileCard({ summary: saved, totals, bars })
+      const photo = await getHeadshot()
+      const headshot = photo ? await createImageBitmap(photo) : undefined
+      const blob = await drawProfileCard({ summary: saved, totals, bars, headshot })
+      headshot?.close()
       const how = await shareOrDownload(blob, profileCardFileName())
       setImageNote(how === 'downloaded' ? 'Picture saved to your downloads.' : undefined)
     } catch {
@@ -92,6 +147,17 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
       <div className="mt-12 text-center text-ink/70" data-testid="me-empty">
         <p className="text-lg font-semibold text-ink">Nothing here yet</p>
         <p className="mt-1 text-sm">Save a few achievements and this page becomes your profile: everything you've done, on one page.</p>
+        <button
+          type="button"
+          data-testid="export-resume"
+          disabled
+          className="mt-4 min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-accent/50 disabled:opacity-40"
+        >
+          Export résumé
+        </button>
+        <p className="mt-2 text-xs" data-testid="resume-empty-note">
+          Add an achievement first.
+        </p>
       </div>
     )
   }
@@ -129,6 +195,9 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
         </dl>
 
         <div className="px-5 pb-5 pt-4">
+          <div className="mb-4">
+            <HeadshotPicker name={displayName} onChange={() => void refreshHeadshot()} />
+          </div>
           {saved ? (
             <div data-testid="profile-summary">
               <p className="leading-relaxed">{saved.text}</p>
@@ -229,6 +298,33 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
           >
             Export my profile (with proof)
           </button>
+          <div className="mt-2 rounded-2xl p-3 ring-1 ring-ink/10" data-testid="resume-box">
+            {hasHeadshot && (
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input type="checkbox" className="h-5 w-5" data-testid="resume-include-photo" checked={includePhoto} onChange={(e) => setIncludePhoto(e.target.checked)} />
+                Include photo
+              </label>
+            )}
+            {canRankByGoal && (
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input type="checkbox" className="h-5 w-5" data-testid="resume-goal-first" checked={goalFirst} onChange={(e) => setGoalFirst(e.target.checked)} />
+                Best matches for my goal first
+              </label>
+            )}
+            {resumePlan && resumePlan.omitted > 0 && (
+              <p className="mb-2 rounded-xl bg-accent/15 p-3 text-sm" role="status" data-testid="resume-omitted">
+                {resumePlan.omitted} achievement{resumePlan.omitted === 1 ? '' : 's'} didn't fit on 2 pages. The strongest are kept.
+              </p>
+            )}
+            <button
+              type="button"
+              data-testid="export-resume"
+              onClick={() => void exportResume()}
+              className="min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-accent-ink ring-1 ring-accent/50 active:bg-accent/15"
+            >
+              Export résumé
+            </button>
+          </div>
           {error && (
             <p className="mt-2 text-sm text-red-600" role="alert">
               {error}
@@ -236,6 +332,7 @@ export default function MeView({ rows, categories, goal, onOpenSettings, onOpen 
           )}
           {imageNote && <p className="mt-2 text-sm text-ink/60">{imageNote}</p>}
           <CreditsNote />
+          <ResumeDetailsForm onSaved={setDetails} />
         </div>
       </section>
 

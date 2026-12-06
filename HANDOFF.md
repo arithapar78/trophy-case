@@ -1,6 +1,6 @@
 # Trophy Case: handoff for the next Claude chat
 
-Read this first, then [CLAUDE.md](CLAUDE.md) (the rules), then [REQUIREMENTS.md](REQUIREMENTS.md) (the contract). This file says where the project stands, how it is built and deployed, what is half-done, and exactly what comes next. Last updated 2026-11-25 (Phases 13 and 14 built).
+Read this first, then [CLAUDE.md](CLAUDE.md) (the rules), then [REQUIREMENTS.md](REQUIREMENTS.md) (the contract). This file says where the project stands, how it is built and deployed, what is half-done, and exactly what comes next. Last updated 2026-12-06 (Phase 18 built).
 
 ## What it is, in one paragraph
 
@@ -36,6 +36,8 @@ Trophy Case is a phone-first web app. A student (13 to 18) or a parent photograp
 7. **Vercel Hobby is for non-commercial use.** Before charging money, the project needs Vercel Pro ($20/month) or another host.
 8. **The Linux sandbox cannot delete anything in the Mac folder.** `rm` and git's own cleanup both fail with "Operation not permitted", which leaves `.git/*.lock` files behind and makes `git checkout`, `git merge` and `git reset` fail halfway. Working method: commit in the container, `git bundle` it across, `git fetch` the bundle, `git update-ref refs/heads/main <sha>`, then write every file from the commit across with `device_commit_files`. Move stale locks to `.git/tc-stale/` rather than trying to delete them. Ari should periodically `rm -rf .git/tc-stale _to_delete "Claude outputs"` on the Mac.
 10. **Vercel's free (Hobby) plan allows at most 12 serverless functions per deployment.** Every `.ts` file in `api/` is one. Phase 10 made 13 and the deployment failed silently: GitHub showed a red Vercel check and the live site kept the old version. The three sign-in routes are now one function, `api/auth/[action].ts` (logic in `server/authRoutes.ts`), which brings it to 11. A unit test in `tests/unit/authRoutes.test.ts` fails if `api/` ever goes over 12. New AI features should reuse an existing route or fold into one rather than add a file.
+11. **`.env.local` holds a real Anthropic key, so `npm run test:e2e` talks to the real AI and 15 MOCK-dependent tests fail.** Run `ANTHROPIC_API_KEY= npm run test:e2e` (an empty value beats the file). Tests should never hit the real API.
+12. **`tests/unit/theme.test.ts` needs `jsdom`, which is not in `package.json` or `node_modules`.** `npm test` shows one "Failed to start forks worker" error for that file while every other test passes. Not touched in Phase 18; adding jsdom is a library, so it needs Ari's OK.
 9. **Do not put keys in chat or code.** They live in Vercel's Environment Variables (and a git-ignored `.env.local` locally). If one is ever exposed, rotate it in the Anthropic console.
 
 ## Phase status
@@ -56,6 +58,7 @@ Trophy Case is a phone-first web app. A student (13 to 18) or a parent photograp
 | 10. The Me tab: AI summary, profile card, save as image, everything on one page | Built and tested, **not pushed, not phone-checked** | see Phase 10 below |
 | 11. Scout suggests edits, confirm before anything changes, Undo | Built and tested, **committed locally, not pushed, not phone-checked** | `3ad166c` |
 | 12. Hello card: welcome with optional name, what's new after an update, reopen from Settings | Built and tested, **not pushed, not phone-checked** | `d93245f`, `4d19195` |
+| 18. Headshot, résumé details, résumé PDF (2 pages max) | Built and tested, **committed locally, not pushed, not phone-checked** | see Phase 18 below |
 | Later. Store wrappers: Amazon Appstore, Apple App Store | Planned | |
 
 Every phase gets a numbered section in REQUIREMENTS.md before the code (Phases 0 to 5 are there). Checkboxes are for Ari to tick on the phone.
@@ -280,3 +283,16 @@ Backup file-only (assumed yes); one goal at a time (assumed yes); extra categori
 ## Phase 16a: appearance (built 2026-11-25)
 
 - `src/lib/theme.ts` + `ThemeToggle.tsx` (sun/moon button next to Settings; Vishal asked for a toggle, not a Settings section). Choice in localStorage `trophy-case.theme`; `data-theme` on `<html>`; dark variables in `index.css` apply under the phone's dark mode unless `data-theme="light"`, and always under `data-theme="dark"`. A small inline script in `index.html` and `privacy.html` applies it before first paint (keep it in step with theme.ts).
+
+## Phase 18: headshot, résumé details, résumé PDF (built 2026-12-06, version 2.15.0)
+
+Requirements are Features 30 to 32 and tests T18.1 to T18.10 in REQUIREMENTS.md (Ari called it "Phase 12" but 12 was taken).
+
+- **Headshot:** `src/lib/headshot.ts` (get, save, remove, initials), `prepareHeadshot` and `centredSquare` in `src/lib/photos.ts` (centred square, 600 px, JPEG, EXIF gone). Stored in settings key `profileHeadshot` (a Blob). `HeadshotPicker.tsx` at the top of the Me card (Add / Change / Remove with confirm). Drawn as a circle on the "Save as image" card. Only shown when there is at least one achievement, like the rest of the Me card.
+- **Résumé details:** rules in `validation.ts` (`validateResumeDetails`, `cleanResumeDetails`, `emailToPrefill`), stored in settings key `resumeDetails`, form in `ResumeDetailsForm.tsx` (a collapsed block on the Me card). Email prefilled from the account only if nothing was ever saved.
+- **Backup format 4:** adds `headshot.jpg` and `resumeDetails`. Formats 1 to 3 still restore. A backup without them leaves the ones on the phone alone. Delete everything already clears the settings table.
+- **Résumé PDF, all by hand, no library:** `pdfText.ts` (WinAnsi encoding, emoji dropped, Helvetica width tables, wrapping), `resume.ts` (category to section, ordering, 2-page selection, `planResume`), `resumeLayout.ts` (pure page layout into draw primitives), `resumePdf.ts` (primitives to PDF bytes; JPEG embedded as-is with `DCTDecode`, clipped to a circle; `readJpeg` reads its size), `resumeExport.ts` (`makeResumePdf`). The old `pdf.ts` is unchanged. Text is written as hex strings, so brackets and backslashes in a title cannot break the file.
+- **2-page cap:** `planResume` binary-searches the most achievements that fit, keeping the strongest (goal ranking when a goal and rankings exist and the tick is on; otherwise Awards, Leadership, Experience, the rest, newest first). The Me tab shows "X achievements didn't fit on 2 pages." before export. The same plan makes the note and the file.
+- **No server change.** Still 11 functions. PRIVACY.md and privacy.html updated. The Node ESM check on `api/scout.ts`, `api/summary.ts` and `api/read-photo.ts` passed (`validation.ts` gained no imports).
+- Tests: 284 unit (the 12 new files' worth: headshot, résumé details, résumé layout and encoding), 82 e2e, green twice with `ANTHROPIC_API_KEY=` set empty (see gotcha 11).
+- Not done, on purpose: AI polish of bullets (would fold into `api/summary.ts`; ask first). The résumé export button is also shown (disabled) on an empty Me tab, but headshot and details only appear once there is an achievement.

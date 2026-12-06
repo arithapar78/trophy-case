@@ -154,3 +154,101 @@ export function categoryOrFallback(value: unknown, categories: readonly string[]
 export function cleanName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').slice(0, MAX_NAME_LENGTH).trim()
 }
+
+// ---- Résumé details (Phase 18) ----
+
+export interface ResumeDetails {
+  fullName: string
+  email: string
+  phone: string
+  location: string // city and state
+  school: string
+  gradYear: string
+  headline: string
+}
+
+export const EMPTY_RESUME_DETAILS: ResumeDetails = {
+  fullName: '',
+  email: '',
+  phone: '',
+  location: '',
+  school: '',
+  gradYear: '',
+  headline: '',
+}
+
+export const RESUME_LIMITS = {
+  fullName: 60,
+  email: 100,
+  phone: 25,
+  location: 60,
+  school: 80,
+  headline: 100,
+} as const
+
+export const MIN_GRAD_YEAR = 1980
+export const MAX_GRAD_YEAR = 2100
+
+export type ResumeDetailErrors = Partial<Record<keyof ResumeDetails, string>>
+
+export type ResumeDetailsResult =
+  | { ok: true; value: ResumeDetails }
+  | { ok: false; errors: ResumeDetailErrors }
+
+function tidy(value: unknown): string {
+  return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : ''
+}
+
+// Every field is optional, but what is there has to make sense.
+export function validateResumeDetails(input: Partial<Record<keyof ResumeDetails, unknown>>): ResumeDetailsResult {
+  const value: ResumeDetails = {
+    fullName: tidy(input.fullName),
+    email: tidy(input.email),
+    phone: tidy(input.phone),
+    location: tidy(input.location),
+    school: tidy(input.school),
+    gradYear: tidy(input.gradYear),
+    headline: tidy(input.headline),
+  }
+  const errors: ResumeDetailErrors = {}
+
+  for (const field of Object.keys(RESUME_LIMITS) as (keyof typeof RESUME_LIMITS)[]) {
+    if (value[field].length > RESUME_LIMITS[field]) {
+      errors[field] = `Keep this to ${RESUME_LIMITS[field]} characters or fewer.`
+    }
+  }
+  if (value.email && !errors.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) {
+    errors.email = "That doesn't look like an email address."
+  }
+  if (value.phone && !errors.phone && (!/^[0-9+().\-\s]+$/.test(value.phone) || value.phone.replace(/\D/g, '').length < 7)) {
+    errors.phone = 'Use a phone number with digits only (you can add + ( ) - and spaces).'
+  }
+  if (value.gradYear) {
+    const year = Number(value.gradYear)
+    if (!/^\d{4}$/.test(value.gradYear) || year < MIN_GRAD_YEAR || year > MAX_GRAD_YEAR) {
+      errors.gradYear = `Use a four-digit year, like 2028.`
+    }
+  }
+  return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value }
+}
+
+// For restoring a backup: keep every field that passes, blank the rest, so
+// a damaged backup can never put rubbish on the résumé.
+export function cleanResumeDetails(raw: unknown): ResumeDetails {
+  const input = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const result = validateResumeDetails(input)
+  if (result.ok) return result.value
+  const kept = { ...EMPTY_RESUME_DETAILS }
+  for (const field of Object.keys(kept) as (keyof ResumeDetails)[]) {
+    const single = validateResumeDetails({ [field]: input[field] })
+    if (single.ok) kept[field] = single.value[field]
+  }
+  return kept
+}
+
+// The email box is filled from the signed-in account only when nothing has
+// been saved yet. A saved (even blank) choice is never overwritten.
+export function emailToPrefill(saved: ResumeDetails | undefined, accountEmail: string | undefined): string {
+  if (saved) return saved.email
+  return accountEmail ?? ''
+}

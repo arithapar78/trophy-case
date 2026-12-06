@@ -628,3 +628,74 @@ Asked for by Vishal on 2026-11-25; on the same day he asked for it to be a toggl
 - [ ] T16a.1 Unit: default, each choice sets the page attribute, both status-bar colours and the stored value; clearing restores them; rubbish stored is ignored.
 - [ ] T16a.2 E2E: on a light phone the toggle turns the page dark at once and after a reload; on a dark phone it turns it light and that sticks; Settings has no Appearance section.
 - [ ] T16a.3 E2E: on a dark phone the toggle starts in dark and offers light.
+
+---
+
+## Phase 18: A headshot, and a résumé you can hand to someone
+
+Asked for by Ari on 2026-12-06 (his prompt calls it "Phase 12", but 12 to 16a are taken, so this is the next free number). Approved by Ari on 2026-12-06 with the changes marked below (page cap of 2, character handling).
+
+### Feature 30: A headshot on the Me tab
+
+> **As a student, I want to** put my own face on my profile **so that** my profile card looks like me.
+
+- [ ] 30.1 The Me card shows a round headshot. With none, it shows the person's initials on a plain circle (or a neutral silhouette when there is no name yet).
+- [ ] 30.2 **Add photo** opens the browser's own file picker (`accept="image/*"`, so an iPhone offers Photo Library, Take Photo and Browse). Once there is one, the buttons are **Change** and **Remove**. Remove asks first.
+- [ ] 30.3 The picture is cropped to a centred square and shrunk to 600 px, then re-encoded as a JPEG with the existing `prepareForStorage` approach, which strips EXIF and GPS. A file that is not an image, or is over about 10 MB, is refused with a friendly message and nothing is saved.
+- [ ] 30.4 It is stored only on the device, in the settings table under `profileHeadshot`. It is never sent to the server or the AI.
+- [ ] 30.5 "Save as image" draws the headshot (as a circle) on the profile card when there is one.
+- [ ] 30.6 The backup zip carries it (**backup format 4**, as `headshot.jpg`). Backups from formats 1 to 3 still restore, and a backup without one restores fine. Restoring a backup that has none does not wipe a headshot already on the phone.
+- [ ] 30.7 "Delete everything" deletes it. Each family profile has its own.
+
+### Feature 31: Résumé details
+
+> **As a student, I want to** say who I am and how to reach me **so that** the résumé has a proper heading.
+
+- [ ] 31.1 The Me tab has an optional **Résumé details** block: full name, email, phone, city and state, school, graduation year, and a short headline. Every field is optional.
+- [ ] 31.2 Stored on the device only (settings key `resumeDetails`). Included in the backup (format 4) and removed by "Delete everything".
+- [ ] 31.3 All rules live in `src/lib/validation.ts` (lengths; email looks like an email; phone has only digits and `+ ( ) - .` and spaces; graduation year is four digits between 1980 and 2100). A bad field shows a message next to it and nothing is saved until it is fixed. Text is trimmed.
+- [ ] 31.4 If the email box has never been saved and the user is signed in, it is prefilled with the account's email. This is a local copy; nothing new is sent anywhere.
+
+### Feature 32: Export résumé
+
+> **As a student, I want to** turn everything I have saved into a résumé **so that** I can send it for a job, a program or an application.
+
+- [ ] 32.1 An **Export résumé** button on the Me tab (`data-testid="export-resume"`). With no achievements it is disabled and says "Add an achievement first".
+- [ ] 32.2 The result is a PDF on US Letter, made by the app itself with no new library, handed to the share sheet with `shareOrDownload` (downloads on a computer).
+- [ ] 32.3 **Header:** name (from Résumé details, else the profile's name), a contact line (email, phone, city and state, graduation year and school, whichever exist), and the headline. A small round headshot sits in the header **only** if one exists and the user ticks **Include photo**, which is off every time the option is shown (many US résumés leave photos out).
+- [ ] 32.4 **Summary:** the saved AI profile summary, if one exists; otherwise the section is skipped. Nothing is written by AI for the résumé, and no AI call is made.
+- [ ] 32.5 **Sections by category**: School becomes Academics, Sports becomes Athletics, Arts stays Arts, Community Service becomes Volunteering, Work becomes Experience, Clubs & Leadership becomes Leadership, Awards becomes Honors & Awards, Other becomes Additional Activities. A custom category keeps its own name. Fixed order: Experience, Leadership, Honors & Awards, Academics, Athletics, Arts, Volunteering, then custom categories in the order the user keeps them, then Additional Activities. A section with no achievements is left out.
+- [ ] 32.6 **Each entry:** the title in bold, the date as Month Year, and one or two lines of detail (result or role, then description), cut with "..." if longer. Newest first.
+- [ ] 32.7 If the user has a goal with a ranking, a tick **Best matches for my goal first** (on when rankings exist) puts the highest-ranked achievements first inside each section instead of newest first. Without a goal or ranking the tick is not shown.
+- [ ] 32.8 **Look:** one font family (Helvetica, regular and bold), dark gray text, one accent colour for the name and the thin section rules, even spacing, no emojis, no app buttons or boxes. Letters outside Latin-1 (for example Chinese characters) are shown as "?", the same limit as the existing PDF export.
+- [ ] 32.9 **Pages, capped at 2:** a few achievements fit on one page; more flow onto the second. An entry is never split across a page break, and a section heading is never left alone at the bottom of a page. If everything does not fit on 2 pages, the strongest are kept: with a goal and a ranking, by rank; otherwise Awards, then Leadership, then Experience, then the rest, newest first inside each group. Before exporting, the app shows a note: "X achievements didn't fit on 2 pages." The note shows again when the choices (goal tick) change what fits.
+- [ ] 32.11 **Characters:** accented letters (é, ñ, ü) and curly quotes and dashes are written correctly (WinAnsi encoding). Anything the font cannot show (emoji, Chinese, Arabic) is dropped or replaced with "?", never left to break the file. Emoji are dropped; a letter with an accent the font lacks (ā, ż) keeps its plain letter; anything else becomes "?". Applies to every field, including the name.
+- [ ] 32.10 Works signed out and offline. No network request is made. File name `trophy-case-resume-YYYY-MM-DD.pdf`.
+
+### How it is built (so Ari can follow it)
+
+- The existing PDF (`src/lib/pdf.ts`) writes a plain-text file by hand, one font, fixed-width Courier. A résumé needs three more things, all still hand-written, no library: **(1)** proportional fonts, so we need a table of how wide each letter is (Helvetica's widths are public and fixed) to wrap lines correctly; **(2)** drawing coloured lines; **(3)** a JPEG inside the PDF (a PDF can hold a JPEG's bytes as they are) clipped to a circle. New file `src/lib/resume.ts` (pure layout and mapping, unit-tested) and `src/lib/resumePdf.ts` (turns the layout into PDF bytes). `pdf.ts` stays as it is.
+- Headshot code goes in `src/lib/photos.ts` (a square-crop variant of `prepareForStorage`) and `src/lib/headshot.ts` (get, save, remove). Card drawing gets one new optional field in `profileCard.ts`.
+- No new server route. Vercel's 12-function limit is untouched. AI polishing of bullets is **not** part of this phase; if wanted, it would be folded into `api/summary.ts` and agreed first.
+
+### Phase 18 tests
+
+- [ ] T18.1 Unit: the square crop picks the centre of wide, tall and square pictures; output is 600 px at most; a non-image and a file over 10 MB are refused with a message.
+- [ ] T18.2 Unit: résumé details validation (every rule in 31.3, empty is fine, trimming, the email prefill only when nothing was saved).
+- [ ] T18.3 Unit: category to section mapping, custom names kept, section order, empty sections left out.
+- [ ] T18.4 Unit: sort order is newest first; with the goal tick, ranked first inside a section; unranked ones follow newest first.
+- [ ] T18.5a Unit: more achievements than fit on 2 pages keeps the strongest (rank order with a goal, else Awards/Leadership/Experience first, then newest), reports how many were left out, and never makes a third page.
+- [ ] T18.5b Unit: an accented name (José Muñoz Ürümqi) is encoded as the right WinAnsi bytes; an emoji is dropped; Chinese becomes "?"; PDF special characters ( ) \ are escaped; the file still has a correct cross-reference table.
+- [ ] T18.5 Unit: line wrapping with the Helvetica widths never exceeds the page width; page breaks never split an entry or strand a heading; one achievement is one page; sixty are never more than two; the PDF bytes start with `%PDF`, have a correct cross-reference table, and contain the photo only when asked.
+- [ ] T18.6 Unit: backup round trip with and without a headshot and résumé details; a format 1, 2 and 3 backup still restores; restoring one without a headshot keeps the one already there; "Delete everything" removes both.
+- [ ] T18.7 E2E (iPhone size): upload a headshot and see it on Me; reload and it is still there; Remove asks first, then it is gone; a text file is refused with the friendly message.
+- [ ] T18.8 E2E: fill in Résumé details, reload, they persist; a bad email shows a message.
+- [ ] T18.9 E2E: Export résumé gives a PDF without the photo, and with it when "Include photo" is ticked (the file is larger); no network request is made.
+- [ ] T18.10 E2E: with no achievements the button is disabled and says to add one.
+
+### Questions for Ari before coding
+
+1. **Phase number.** Answered: 18.
+2. **Résumé details in the backup.** Answered: yes.
+3. **Page limit.** Answered: capped at 2 pages, see 32.9.
+4. **Font.** Answered: Helvetica regular and bold.
