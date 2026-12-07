@@ -100,16 +100,16 @@
     {
       "id": "us-166027",
       "name": "Harvard University",
-      "averageGpa": 4.21,
+      "averageGpa": 4.22,
       "averageGpaScale": 4,
       "weighting": "weighted",
       "source": {
-        "url": "https://oira.harvard.edu/files/2025/06/HarvardUniversity_CDS_2024-2025.pdf",
+        "url": "https://oira.harvard.edu/files/2026/07/CDS_2025-2026.pdf",
         "checkedOn": "2026-12-07",
-        "documentYear": "2024-25",
+        "documentYear": "2025-26",
         "item": "C12",
-        "page": 11,
-        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year students who submitted GPA: 4.21",
+        "page": 10,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year 4.22",
         "landingPageUrl": "https://oira.harvard.edu/common-data-set/"
       }
     },
@@ -244,17 +244,17 @@
     {
       "id": "us-164988",
       "name": "Boston University",
-      "averageGpa": 3.9,
+      "averageGpa": 3.86,
       "averageGpaScale": 4,
       "weighting": "not-stated",
       "source": {
-        "url": "https://www.bu.edu/asir/files/2026/05/2024-2025-Common-Data-Set.pdf",
+        "url": "https://www.bu.edu/asir/files/2026/07/CDS-2025-2026-updated.pdf",
         "checkedOn": "2026-12-07",
-        "documentYear": "2024-25",
+        "documentYear": "2025-26",
         "item": "C12",
-        "page": 7,
-        "lineRead": "submitted GPA 3.9",
-        "landingPageUrl": "https://www.bu.edu/asir/bu-facts/common-data-set/cds-archive/"
+        "page": 9,
+        "lineRead": "Average high school GPA of all degree-seeking, first-time, first-year, 3.86",
+        "landingPageUrl": "https://www.bu.edu/asir/bu-facts/common-data-set/"
       }
     },
     {
