@@ -58,6 +58,7 @@ Trophy Case is a phone-first web app. A student (13 to 18) or a parent photograp
 | 11. Scout suggests edits, confirm before anything changes, Undo | Built and tested, **committed locally, not pushed, not phone-checked** | `3ad166c` |
 | 12. Hello card: welcome with optional name, what's new after an update, reopen from Settings | Built and tested, **not pushed, not phone-checked** | `d93245f`, `4d19195` |
 | 18. Headshot, résumé details, résumé PDF (2 pages max) | Built and tested, **committed locally, not pushed, not phone-checked** | see Phase 18 below |
+| 20. High School Helper (beta): steps (a) tabs, (b) plan popup, (c) college data, (d) intake done; (e) chances and college list, (f) tips, timeline, AP planning, essay mode **not built** | Built and tested, **not pushed, not phone-checked** | see Phase 20 below |
 | Later. Store wrappers: Amazon Appstore, Apple App Store | Planned | |
 
 Every phase gets a numbered section in REQUIREMENTS.md before the code (Phases 0 to 5 are there). Checkboxes are for Ari to tick on the phone.
@@ -323,3 +324,31 @@ Features 33 to 35, tests T19.1 to T19.16. Built in order: always-on fixes, AI po
 - Tests: 378 unit, 100 e2e.
 - **Scout and photo read through `aiCall.ts` (2026-12-06):** `realAsk` takes a full request (system prompt, messages, optional image, optional schema); `withRetryRequest` is the same retry as `withRetry`. Scout stays plain text (its `<save>` and `<changes>` tags are parsed exactly as before), thinking off, system prompt still cached, 1200 tokens. Photo read asks through a forced tool (title, category, date or null, note), 800 tokens; an empty answer used to become a blank "Achievement" draft that still charged, and is now a plain failure with no charge. Real runs (one certificate photo, one Scout message with that photo attached): photo read 1.6 s, Scout 3.9 s with a `proposed` card. Tests: 381 unit, 100 e2e.
 - **No guessed dates (2026-12-06):** a photo read with no readable date returns `date: ''` (not today). The add sheet leaves the field empty, outlines it, shows "Date not found on the photo. When was this?" and the Save button reads "Pick a date to save" and stays disabled until a date is picked. Scout's `<save>` may carry `"date": ""` (the prompt now says never to guess or use a placeholder); the Save card then shows a date picker ("I couldn't tell the date. When was this?") and "Pick a date first". A malformed or future date still drops the offer. MOCK drafts and MOCK Scout offers still use today, so existing tests keep working; the new e2e tests blank the date by intercepting the response. Old `photoRead` tests that expected "falls back to today" were changed to expect `''`, because the requirement changed. 386 unit, 103 e2e.
+
+
+## Phase 20: High School Helper (beta). Progress as of 2026-12-07
+
+Requirements: REQUIREMENTS.md Phase 20 (approved, amended 2026-12-07). Research: docs/aplivio-research.md, docs/college-data-sources.md.
+
+### Built (each step committed with tests green)
+- **(a) Four tabs** Achievements, Scout (Chat / Ranked switch), Me, Helper (Beta badge).
+- **(b) Plan popup**, $20/month, "free while in beta", mentor review "coming soon". `HSH_PAYWALL_ENABLED` off by default, reported by `/api/config`.
+- **(c) College data.** `src/data/colleges/`: `us.json` (1,935 schools from the Scorecard file released 2026-11-02; 1,579 have an admission rate, 927 SAT, 895 ACT, 356 have neither), `us-gpa.json` (18 schools, item C12, each with file URL, page, exact line; only GPAs above 4.0 are marked `weighted`, the rest `not-stated`), `uk.json` (28; Royal Holloway is policy only), `world-links.json` (54, 12 countries). Refresh steps are in the README. Loaded only by `import()` when the Helper opens (tested).
+- **(d) Intake.** Eight screens (Part 1) with Back, Continue, Skip, progress bar; Helper settings to edit any screen; Part 2: courses with AP scores, activities taken from saved achievements with a tier and kind tag, optional "state you live in"; transcript read by AI (`api/read-photo.ts`, `mode: "transcript"`, MOCK without a key). Under-13 profiles see "for 13 and over". All of it is in Dexie (database version 5), in the backup (format 6) and cleared by Delete everything. One set of rules in `validation.ts`.
+
+### Not built yet
+- (e) `src/lib/chances.ts` (the formula, 40.1 to 40.6, with the possibly-weighted GPA rule and test T20.11b), the college list and browser, the AI explanation (`api/summary.ts` `mode: "helper"`).
+- (f) What to improve next, timeline by grade, SAT/ACT/AP facts file, study plan, AP planning, essay mode (`api/scout.ts` `mode: "essay"`).
+
+### Things to know
+- Not in the data: Northeastern (its 4.22 could not be found in its own files). Harvard (4.22) and Boston University (3.86) use 2025-26 files; Johns Hopkins stays on 2024-25 (its 2025-26 file was blocked).
+- Original CDS files and `sources.csv` are in `~/trophy-case-cds/` (outside the repo, not in git).
+- Two older tests that pinned the backup format to exactly 5 now say "5 or newer" (format is 6).
+- The transcript is sent to the AI as a picture or PDF, so it can show a name; the prompt tells the model to ignore it and the code throws away anything but course name, year and level. This is weaker than the "no name is sent" wording in 39.9 and is stated in the warning and in PRIVACY.md.
+- Transcript photos are shrunk to about 1024 px like every photo; small print may not read well. Check on a phone.
+- PSAT and English-test (TOEFL, IELTS, Duolingo) scores are not range-checked, because no official range has been confirmed yet.
+- Vercel is still at **11 functions** (limit 12). The Node ESM check on `api/read-photo.ts` passed.
+- One e2e test (T19.13) is flaky under load and passes on its own.
+
+### Ari to check on the phone
+Open Helper: popup once; Get started; each screen is easy with a thumb, Skip works, a wrong SAT score shows a message; Finish; reload and answers are still there; edit one from Helper settings; Courses (add AP with a score, edit, remove); Activities (pick a tier, then check the achievement is unchanged); sign in and read a transcript photo (MOCK until the key is set); Delete everything empties the Helper.
