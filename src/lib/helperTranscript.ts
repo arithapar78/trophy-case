@@ -17,7 +17,7 @@ export const MAX_PDF_BYTES = Math.floor((MAX_PDF_BASE64_LENGTH * 3) / 4)
 const WARNED_KEY = 'trophy-case.transcript-warned'
 
 export const TRANSCRIPT_WARNING =
-  "Your transcript photo or PDF is sent to Anthropic's AI so it can list your courses. It may show your name and grades. The Helper only keeps the course names, the year and the level, and the file is not stored by this app or by the AI function."
+  "Your transcript photo or PDF is sent to Anthropic's AI so it can list your courses. It may show your name and grades. The Helper only keeps the course names, the year and the level, and the file is not stored by this app or by the AI function. Tip: cover or crop out your name and student ID before you take the photo."
 
 export function hasSeenTranscriptWarning(storage: Pick<Storage, 'getItem'> = localStorage): boolean {
   try {

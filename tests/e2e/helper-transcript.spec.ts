@@ -30,6 +30,7 @@ test('T20.18 a transcript is read into a card; nothing is saved until Save; an u
   // The warning comes first and says what is sent. Nothing has been sent yet.
   await page.getByTestId('helper-transcript-start').click()
   await expect(page.getByTestId('helper-transcript-warning')).toContainText('sent to Anthropic')
+  await expect(page.getByTestId('helper-transcript-warning')).toContainText('Tip: cover or crop out your name and student ID before you take the photo.')
   expect(aiRequests).toHaveLength(0)
 
   const chooser = page.waitForEvent('filechooser')
