@@ -41,6 +41,14 @@ export type HelpWith = (typeof HELP_WITH)[number]
 export const WORRIES = ['grades', 'tests', 'activities', 'essays', 'cost', 'choosing', 'deadlines', 'where-to-start'] as const
 export type Worry = (typeof WORRIES)[number]
 
+export const ENGLISH_TESTS = ['toefl', 'ielts', 'duolingo'] as const
+export type EnglishTestKind = (typeof ENGLISH_TESTS)[number]
+
+export interface EnglishTest {
+  kind: EnglishTestKind
+  score: number
+}
+
 export interface SatInfo {
   status?: TestStatus
   readingWriting?: number
@@ -86,7 +94,7 @@ export interface HelperProfile {
   act?: ActInfo
   psat?: PsatInfo
   testOptionalPlan?: boolean
-  englishTest?: string // e.g. "TOEFL 100": free text, no range is claimed
+  englishTest?: EnglishTest
   predictedIb?: number
   predictedALevels?: string // e.g. "A*AA"
   // Interests

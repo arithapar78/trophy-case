@@ -10,6 +10,7 @@ import {
   ACTIVITY_TIERS,
   COURSE_LEVELS,
   CURRICULA,
+  ENGLISH_TESTS,
   EARLY_CHOICES,
   GPA_SCALES,
   HELP_WITH,
@@ -23,6 +24,7 @@ import {
   WORRIES,
   YES_NO_UNSURE,
   type ActivityTag,
+  type EnglishTest,
   type Course,
   type GpaScale,
   type HelperProfile,
@@ -422,12 +424,12 @@ export function validateHelperProfile(raw: unknown): HelperProfileResult {
     }),
     psat: drop({
       status: c.oneOf('psat.status', psatIn.status, TEST_STATUSES, 'the PSAT'),
-      // Kept loose on purpose: no PSAT range has been confirmed on an official page yet.
-      total: c.number('psat.total', psatIn.total, 0, 1600, 'PSAT total', true),
+      // 320 to 1520, from College Board's score page (checked 2026-12-07).
+      total: c.number('psat.total', psatIn.total, 320, 1520, 'PSAT/NMSQT total', true),
       plannedDate: c.date('psat.plannedDate', psatIn.plannedDate, 'The PSAT date'),
     }),
     testOptionalPlan: typeof input.testOptionalPlan === 'boolean' ? input.testOptionalPlan : undefined,
-    englishTest: c.text('englishTest', input.englishTest, 40, 'the English test'),
+    englishTest: checkEnglishTest(c, input.englishTest),
     predictedIb: c.number('predictedIb', input.predictedIb, 0, 45, 'Predicted IB points', true),
     predictedALevels,
     majorsSure: c.oneOf('majorsSure', input.majorsSure, SURE_LEVELS, 'how sure you are'),
@@ -466,6 +468,37 @@ export function validateHelperProfile(raw: unknown): HelperProfileResult {
   const cleaned = Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as HelperProfile
   if (typeof input.updatedAt === 'number' && Number.isFinite(input.updatedAt)) cleaned.updatedAt = input.updatedAt
   return { ok: Object.keys(c.errors).length === 0, value: cleaned, errors: c.errors }
+}
+
+// Score ranges, each read from the test owner's own page on 2026-12-07:
+//  - TOEFL iBT: since 21 January 2026 the score is 1 to 6 in half points (ets.org);
+//    scores from earlier tests are still on the old 0 to 120 scale, so those are allowed too.
+//  - IELTS: bands 0 to 9, in whole and half bands (ielts.org).
+//  - Duolingo English Test: 10 to 160 (Duolingo's own blog; its score pages could
+//    not be read). Only the range is checked, not the 5-point steps.
+function checkEnglishTest(c: Checker, raw: unknown): EnglishTest | undefined {
+  if (raw === undefined || raw === null || raw === '') return undefined
+  // An earlier version kept this as free text. That text is ignored, not an error.
+  if (typeof raw === 'string') return undefined
+  const input = asRecord(raw)
+  const kind = c.oneOf('englishTest', input.kind, ENGLISH_TESTS, 'the English test')
+  if (isBlank(input.score)) return undefined
+  const score = toNumber(input.score)
+  const bad = (message: string) => {
+    c.errors.englishTest = message
+    return undefined
+  }
+  if (!kind) return bad('Pick which English test it was.')
+  if (kind === 'ielts') {
+    if (!(score >= 0 && score <= 9 && Number.isInteger(score * 2))) return bad('IELTS scores run from 0 to 9, in half steps like 6.5.')
+  } else if (kind === 'duolingo') {
+    if (!(Number.isInteger(score) && score >= 10 && score <= 160)) return bad('Duolingo scores are whole numbers from 10 to 160.')
+  } else {
+    const newScale = score >= 1 && score <= 6 && Number.isInteger(score * 2)
+    const oldScale = Number.isInteger(score) && score > 6 && score <= 120
+    if (!newScale && !oldScale) return bad('TOEFL scores are 1 to 6 in half steps (tests since January 2026), or 0 to 120 for older tests.')
+  }
+  return { kind, score }
 }
 
 function freeList(c: Checker, path: string, raw: unknown, max: number, each: number, label: string): string[] | undefined {

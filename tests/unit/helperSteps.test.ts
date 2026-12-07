@@ -17,7 +17,7 @@ describe('the intake screens', () => {
     const full = validateHelperProfile({
       gradYear: 2028, country: 'x', region: 'x', schoolName: 'x', schoolType: 'public', curriculum: 'us', gpaScale: '4.0',
       gpaUnweighted: 3, gpaWeighted: 3.5, classRank: 1, classSize: 2, sat: { status: 'none' }, act: { status: 'none' },
-      psat: { status: 'none' }, testOptionalPlan: true, englishTest: 'x', predictedIb: 30, predictedALevels: 'AAA',
+      psat: { status: 'none' }, testOptionalPlan: true, englishTest: { kind: 'ielts', score: 7 }, predictedIb: 30, predictedALevels: 'AAA',
       majors: ['x'], majorsSure: 'sure', preferredCountries: ['x'], sizePreference: 'any', settingPreference: 'any',
       yearlyBudgetUsd: 1, needsAid: 'no', earlyInterest: 'regular', matters: ['cost'], stage: 'exploring',
       applyingThisYear: 'yes', helpWith: ['essays'], worry: 'grades',

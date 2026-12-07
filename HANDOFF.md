@@ -346,7 +346,7 @@ Requirements: REQUIREMENTS.md Phase 20 (approved, amended 2026-12-07). Research:
 - Two older tests that pinned the backup format to exactly 5 now say "5 or newer" (format is 6).
 - The transcript is sent to the AI as a picture or PDF, so it can show a name; the prompt tells the model to ignore it and the code throws away anything but course name, year and level. This is weaker than the "no name is sent" wording in 39.9 and is stated in the warning and in PRIVACY.md.
 - Transcript photos are shrunk to about 1024 px like every photo; small print may not read well. Check on a phone.
-- PSAT and English-test (TOEFL, IELTS, Duolingo) scores are not range-checked, because no official range has been confirmed yet.
+- PSAT/NMSQT (320 to 1520), TOEFL (1 to 6 in half steps since Jan 2026, 0 to 120 for older tests), IELTS (0 to 9 in half bands) and Duolingo (10 to 160, from Duolingo's own blog only) are range-checked; sources are in docs/college-data-sources.md. Transcript photos stay at 1024 px; if Ari's real transcript test misreads course names, switch transcript photos only to 1600 px and note it in CLAUDE.md.
 - Vercel is still at **11 functions** (limit 12). The Node ESM check on `api/read-photo.ts` passed.
 - One e2e test (T19.13) is flaky under load and passes on its own.
 

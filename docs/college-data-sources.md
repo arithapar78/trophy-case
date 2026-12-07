@@ -97,3 +97,13 @@ In a small file `src/data/testing/` with a `source`, `sourceYear` and URL on eac
 - **Aplivio and legal terms**: not readable (see aplivio-research.md).
 - **Rankings** (US News, Niche, QS, Times Higher Education): not copied; a link only.
 - **Minors:** the 13-to-18 range matches our age gate; nothing in this feature changes what is stored on the server. Intake answers stay in Dexie.
+
+
+## Score ranges used by the intake (checked 2026-12-07)
+
+| Test | Range the app checks | Source |
+|---|---|---|
+| PSAT/NMSQT | total 320 to 1520 (sections 160 to 760, not asked) | https://satsuite.collegeboard.org/psat-nmsqt/scores/understanding-scores |
+| TOEFL iBT | 1 to 6 in half steps for tests since 21 Jan 2026; 0 to 120 for older tests (a comparable 0 to 120 is shown alongside until Jan 2028) | https://www.ets.org/toefl/test-takers/ibt/scores/understand-scores.html and https://www.ets.org/toefl/institutions/ibt/score-scale-update.html |
+| IELTS | bands 0 to 9, whole and half bands | https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail (the 0 to 9 range is read from the band descriptions, not one sentence) |
+| Duolingo English Test | 10 to 160 | Duolingo's own blog, https://blog.englishtest.duolingo.com/how-is-the-duolingo-english-test-scored/ ("on a 10-160 scale, in 5-point increments"). Its score pages returned no text. The app checks the range only, not the 5-point steps. |

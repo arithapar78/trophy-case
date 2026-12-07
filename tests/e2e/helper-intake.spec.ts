@@ -143,3 +143,25 @@ test('T20.22 a child under 13 sees that the Helper is for 13 and over', async ({
   await expect(page.getByTestId('helper-too-young')).toContainText('High School Helper is for 13 and over.')
   await expect(page.getByTestId('helper-start')).toHaveCount(0)
 })
+
+test('T20.9b English test and PSAT scores are range-checked on screen', async ({ page }) => {
+  await openHelper(page)
+  await page.getByTestId('helper-start').click()
+  for (let i = 0; i < 3; i++) await page.getByTestId('helper-skip').click()
+  await expect(step(page)).toHaveText('Step 4 of 8')
+
+  await page.getByTestId('helper-psat-status-taken').click()
+  await page.getByTestId('helper-psat-total').fill('1600')
+  await page.getByTestId('helper-continue').click()
+  await expect(page.getByRole('alert')).toContainText('PSAT/NMSQT total')
+  await page.getByTestId('helper-psat-total').fill('1200')
+
+  await page.getByText('International students (optional)').click()
+  await page.getByTestId('helper-englishTest-kind-ielts').click()
+  await page.getByTestId('helper-englishTest-score').fill('9.5')
+  await page.getByTestId('helper-continue').click()
+  await expect(page.getByRole('alert')).toContainText('IELTS')
+  await page.getByTestId('helper-englishTest-score').fill('7.5')
+  await page.getByTestId('helper-continue').click()
+  await expect(step(page)).toHaveText('Step 5 of 8')
+})

@@ -130,11 +130,12 @@ function TestBlock({ name, id, draft, set, errors, scores }: StepProps & { name:
 function TestsStep(props: StepProps) {
   const { draft, set, errors } = props
   const optional = getPath(draft, 'testOptionalPlan')
+  const ENGLISH_OPTIONS = [{ value: 'toefl', label: 'TOEFL' }, { value: 'ielts', label: 'IELTS' }, { value: 'duolingo', label: 'Duolingo' }]
   return (
     <div className="flex flex-col gap-4">
       <TestBlock {...props} name="SAT" id="sat" scores={[{ key: 'readingWriting', label: 'Reading and Writing (200 to 800)' }, { key: 'math', label: 'Math (200 to 800)' }, { key: 'total', label: 'Total (400 to 1600)' }]} />
       <TestBlock {...props} name="ACT" id="act" scores={[{ key: 'composite', label: 'Composite (1 to 36)' }, { key: 'english', label: 'English' }, { key: 'math', label: 'Math' }, { key: 'reading', label: 'Reading' }, { key: 'science', label: 'Science' }]} />
-      <TestBlock {...props} name="PSAT" id="psat" scores={[{ key: 'total', label: 'Total score' }]} />
+      <TestBlock {...props} name="PSAT" id="psat" scores={[{ key: 'total', label: 'Total (320 to 1520)' }]} />
       <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
         <input type="checkbox" checked={optional === true} data-testid="helper-testOptionalPlan" onChange={(e) => set('testOptionalPlan', e.target.checked ? true : undefined)} className="h-6 w-6" />
         I plan to apply test-optional
@@ -142,7 +143,8 @@ function TestsStep(props: StepProps) {
       <details className="rounded-2xl bg-ink/[0.03] p-3 ring-1 ring-ink/10">
         <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">International students (optional)</summary>
         <div className="mt-2 flex flex-col gap-3">
-          <TextInput id="englishTest" label="English test and score" hint="For example TOEFL 100, IELTS 7.5 or Duolingo 120" value={getPath(draft, 'englishTest')} onChange={(v) => set('englishTest', v)} error={errors.englishTest} />
+          <ChoiceGroup id="englishTest-kind" label="English test" options={ENGLISH_OPTIONS} value={getPath(draft, 'englishTest.kind')} onChange={(v) => set('englishTest.kind', v)} />
+          <TextInput id="englishTest-score" label="Score" inputMode="decimal" hint="TOEFL 1 to 6 (or 0 to 120 for older tests), IELTS 0 to 9, Duolingo 10 to 160" value={getPath(draft, 'englishTest.score')} onChange={(v) => set('englishTest.score', v)} error={errors.englishTest} />
           <TextInput id="predictedIb" label="Predicted IB points" inputMode="numeric" value={getPath(draft, 'predictedIb')} onChange={(v) => set('predictedIb', v)} error={errors.predictedIb} />
           <TextInput id="predictedALevels" label="Predicted A-levels" hint="For example A*AA" value={getPath(draft, 'predictedALevels')} onChange={(v) => set('predictedALevels', v)} error={errors.predictedALevels} />
         </div>

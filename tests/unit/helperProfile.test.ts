@@ -55,6 +55,40 @@ describe('T20.9 intake validation', () => {
     expect(validateCourse({ name: 'AP Biology', gradeYear: 12, level: 'ap', planned: true, apScore: 4 }, 'c1').ok).toBe(false)
   })
 
+  it('checks the PSAT/NMSQT total: 320 to 1520 (College Board)', () => {
+    expect(validateHelperProfile({ psat: { total: 319 } }).errors['psat.total']).toBeTruthy()
+    expect(validateHelperProfile({ psat: { total: 1521 } }).errors['psat.total']).toBeTruthy()
+    expect(validateHelperProfile({ psat: { total: 320 } }).ok).toBe(true)
+    expect(validateHelperProfile({ psat: { total: 1520 } }).ok).toBe(true)
+  })
+
+  it('checks TOEFL: 1 to 6 in half steps since January 2026, 0 to 120 for older tests (ETS)', () => {
+    const toefl = (score: unknown) => validateHelperProfile({ englishTest: { kind: 'toefl', score } })
+    expect(toefl(1).ok && toefl(5.5).ok && toefl(6).ok).toBe(true)
+    expect(toefl(100).value.englishTest).toEqual({ kind: 'toefl', score: 100 })
+    expect(toefl(120).ok).toBe(true)
+    for (const bad of [0, 0.5, 4.3, 6.5, 121, -1, 'ten']) expect(toefl(bad).errors.englishTest, String(bad)).toBeTruthy()
+  })
+
+  it('checks IELTS: 0 to 9 in half bands (ielts.org)', () => {
+    const ielts = (score: unknown) => validateHelperProfile({ englishTest: { kind: 'ielts', score } })
+    expect(ielts(0).ok && ielts(6.5).ok && ielts(9).ok).toBe(true)
+    for (const bad of [9.5, -0.5, 6.3, 70]) expect(ielts(bad).errors.englishTest, String(bad)).toBeTruthy()
+  })
+
+  it('checks Duolingo: whole numbers 10 to 160 (Duolingo English Test)', () => {
+    const duo = (score: unknown) => validateHelperProfile({ englishTest: { kind: 'duolingo', score } })
+    expect(duo(10).ok && duo(112).ok && duo(160).ok).toBe(true)
+    for (const bad of [9, 161, 100.5]) expect(duo(bad).errors.englishTest, String(bad)).toBeTruthy()
+  })
+
+  it('an English score needs to say which test, and an old free-text one is ignored quietly', () => {
+    expect(validateHelperProfile({ englishTest: { score: 100 } }).errors.englishTest).toBeTruthy()
+    const old = validateHelperProfile({ gradYear: 2028, englishTest: 'TOEFL 100' })
+    expect(old.ok).toBe(true)
+    expect(old.value).toEqual({ gradYear: 2028 })
+  })
+
   it('checks the graduation year range and that it is whole', () => {
     expect(validateHelperProfile({ gradYear: 2019 }).errors.gradYear).toBeTruthy()
     expect(validateHelperProfile({ gradYear: 2046 }).errors.gradYear).toBeTruthy()
