@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import HelperActivities from './HelperActivities'
+import HelperContext from './HelperContext'
+import HelperCourses from './HelperCourses'
 import HelperHome from './HelperHome'
 import HelperIntake from './HelperIntake'
 import PlanPopup from './PlanPopup'
@@ -14,6 +17,8 @@ export default function HelperView() {
   const [popupOpen, setPopupOpen] = useState(() => !hasSeenPlan())
   // null: showing the home screen. Otherwise the intake, from step n.
   const [intake, setIntake] = useState<{ mode: 'first' | 'edit'; step: number } | null>(null)
+  // Part 2 panels: courses, activities, the optional state question.
+  const [panel, setPanel] = useState<'courses' | 'activities' | 'context' | null>(null)
   // A child's profile under 13 never opens the Helper; it is for 13 and over.
   const child = currentChild()
   const tooYoung = child !== undefined && isUnder13(child)
@@ -60,8 +65,14 @@ export default function HelperView() {
             startStep={intake.step}
             onClose={() => setIntake(null)}
           />
+        ) : panel === 'courses' ? (
+          <HelperCourses onClose={() => setPanel(null)} />
+        ) : panel === 'activities' ? (
+          <HelperActivities onClose={() => setPanel(null)} />
+        ) : panel === 'context' ? (
+          <HelperContext onClose={() => setPanel(null)} />
         ) : (
-          <HelperHome onStart={() => setIntake({ mode: 'first', step: 0 })} onEdit={(step) => setIntake({ mode: 'edit', step })} />
+          <HelperHome onStart={() => setIntake({ mode: 'first', step: 0 })} onEdit={(step) => setIntake({ mode: 'edit', step })} onOpenPanel={setPanel} />
         )
       ) : (
         <div className="rounded-2xl bg-ink/[0.03] p-4 ring-1 ring-ink/10" data-testid="helper-locked">

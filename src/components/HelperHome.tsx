@@ -7,7 +7,9 @@ import type { HelperProfile } from '../lib/helperTypes'
 // What the Helper shows once the intake has been started: a short summary
 // and a way back into any screen ("Helper settings"). The college list and
 // the rest arrive in later steps of Phase 20.
-export default function HelperHome({ onEdit, onStart }: { onEdit: (step: number) => void; onStart: () => void }) {
+export type HelperPanel = 'courses' | 'activities' | 'context'
+
+export default function HelperHome({ onEdit, onStart, onOpenPanel }: { onEdit: (step: number) => void; onStart: () => void; onOpenPanel: (panel: HelperPanel) => void }) {
   const [profile, setProfile] = useState<HelperProfile | undefined>(undefined)
 
   // Stays in step with the saved answers, even if they change behind this screen.
@@ -45,6 +47,21 @@ export default function HelperHome({ onEdit, onStart }: { onEdit: (step: number)
         )}
         <p className="mt-2 text-xs text-ink/60">Your college list, what to work on next and a plan for each year are coming in the next steps.</p>
       </div>
+
+      <section aria-labelledby="helper-more-title" data-testid="helper-more">
+        <h3 id="helper-more-title" className="text-sm font-semibold">Add more detail</h3>
+        <p className="text-sm text-ink/70">Optional. The more you add, the sharper your list gets.</p>
+        <ul className="mt-2 flex flex-col gap-2">
+          {([['courses', 'Courses and AP scores'], ['activities', 'Your activities'], ['context', 'Where you live']] as const).map(([id, label]) => (
+            <li key={id}>
+              <button type="button" onClick={() => onOpenPanel(id)} data-testid={`helper-open-${id}`} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-surface px-4 text-left ring-1 ring-ink/15 active:bg-ink/5">
+                <span className="font-medium">{label}</span>
+                <span className="text-sm text-ink/60">Open</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="helper-settings-title" data-testid="helper-settings">
         <h3 id="helper-settings-title" className="text-sm font-semibold">Helper settings</h3>
