@@ -58,7 +58,7 @@ Trophy Case is a phone-first web app. A student (13 to 18) or a parent photograp
 | 11. Scout suggests edits, confirm before anything changes, Undo | Built and tested, **committed locally, not pushed, not phone-checked** | `3ad166c` |
 | 12. Hello card: welcome with optional name, what's new after an update, reopen from Settings | Built and tested, **not pushed, not phone-checked** | `d93245f`, `4d19195` |
 | 18. Headshot, résumé details, résumé PDF (2 pages max) | Built and tested, **committed locally, not pushed, not phone-checked** | see Phase 18 below |
-| 20. High School Helper (beta): steps (a) tabs, (b) plan popup, (c) college data, (d) intake done; (e) chances and college list, (f) tips, timeline, AP planning, essay mode **not built** | Built and tested, **not pushed, not phone-checked** | see Phase 20 below |
+| 20. High School Helper (beta): steps (a) tabs, (b) plan popup, (c) college data, (d) intake done; (e) chances and college list built; (f) tips, timeline, AP planning, essay mode **not built** | Step (e) built and tested, **not yet pushed or phone-checked** | see Phase 20 below |
 | Later. Store wrappers: Amazon Appstore, Apple App Store | Planned | |
 
 Every phase gets a numbered section in REQUIREMENTS.md before the code (Phases 0 to 5 are there). Checkboxes are for Ari to tick on the phone.
@@ -352,3 +352,11 @@ Requirements: REQUIREMENTS.md Phase 20 (approved, amended 2026-12-07). Research:
 
 ### Ari to check on the phone
 Open Helper: popup once; Get started; each screen is easy with a thumb, Skip works, a wrong SAT score shows a message; Finish; reload and answers are still there; edit one from Helper settings; Courses (add AP with a score, edit, remove); Activities (pick a tier, then check the achievement is unchanged); sign in and read a transcript photo (MOCK until the key is set); Delete everything empties the Helper.
+
+### Step (e): chances and college list (2026-12-07)
+
+- `src/lib/chances.ts`: the formula (40.1 to 40.8). Every judgment number is in the `FORMULA` table at the top. Hand-built, not validated against real results; the app says so.
+- `src/lib/collegeList.ts`: suggested list by code, search and filters, UK and world helpers. `src/lib/helperSaved.ts`: the saved list (Dexie).
+- `src/components/HelperColleges.tsx` and `CollegeCard.tsx`: the "My college list" screen, opened from a button on the Helper home.
+- Tests: `tests/unit/chances.test.ts` (T20.11, T20.11b), `collegeList.test.ts`, `tests/e2e/helper-colleges.spec.ts` (T20.20 partly).
+- Not built yet: 40.10 (AI explanation), the extra browser filters in 40.11, the over-two-years banner in 40.12.
