@@ -1,0 +1,383 @@
+{
+ "about": "Name and a link to the university's own admissions page, nothing else. No admissions numbers for these countries yet. Each link was opened by a person or tool on the date shown.",
+ "records": [
+  {
+   "id": "world-canada-university-of-toronto",
+   "name": "University of Toronto",
+   "country": "Canada",
+   "admissionsUrl": "https://future.utoronto.ca/apply/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-canada-mcgill-university",
+   "name": "McGill University",
+   "country": "Canada",
+   "admissionsUrl": "https://www.mcgill.ca/undergraduate-admissions/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-canada-university-of-british-columbia",
+   "name": "University of British Columbia",
+   "country": "Canada",
+   "admissionsUrl": "https://you.ubc.ca/applying-ubc/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-canada-university-of-waterloo",
+   "name": "University of Waterloo",
+   "country": "Canada",
+   "admissionsUrl": "https://uwaterloo.ca/future-students/admissions",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-canada-mcmaster-university",
+   "name": "McMaster University",
+   "country": "Canada",
+   "admissionsUrl": "https://future.mcmaster.ca/admission/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-canada-queen-s-university",
+   "name": "Queen's University",
+   "country": "Canada",
+   "admissionsUrl": "https://www.queensu.ca/admission/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-india-iit-bombay",
+   "name": "IIT Bombay",
+   "country": "India",
+   "admissionsUrl": "https://acad.iitb.ac.in/admissions/bachelors",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-india-bits-pilani",
+   "name": "BITS Pilani",
+   "country": "India",
+   "admissionsUrl": "https://www.bits-pilani.ac.in/admissions/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-india-ashoka-university",
+   "name": "Ashoka University",
+   "country": "India",
+   "admissionsUrl": "https://www.ashoka.edu.in/admissions/undergraduate/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-australia-university-of-new-south-wales",
+   "name": "University of New South Wales",
+   "country": "Australia",
+   "admissionsUrl": "https://www.unsw.edu.au/study/how-to-apply/undergraduate",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-australia-university-of-sydney",
+   "name": "University of Sydney",
+   "country": "Australia",
+   "admissionsUrl": "https://www.sydney.edu.au/study/applying.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-australia-australian-national-university",
+   "name": "Australian National University",
+   "country": "Australia",
+   "admissionsUrl": "https://study.anu.edu.au/apply",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-australia-university-of-queensland",
+   "name": "University of Queensland",
+   "country": "Australia",
+   "admissionsUrl": "https://study.uq.edu.au/apply",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-singapore-nanyang-technological-university",
+   "name": "Nanyang Technological University",
+   "country": "Singapore",
+   "admissionsUrl": "https://www.ntu.edu.sg/admissions/undergraduate",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-singapore-singapore-university-of-technology-and-design",
+   "name": "Singapore University of Technology and Design",
+   "country": "Singapore",
+   "admissionsUrl": "https://www.sutd.edu.sg/admissions/undergraduate/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-hong-kong-university-of-hong-kong",
+   "name": "University of Hong Kong",
+   "country": "Hong Kong",
+   "admissionsUrl": "https://admissions.hku.hk/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-hong-kong-chinese-university-of-hong-kong",
+   "name": "Chinese University of Hong Kong",
+   "country": "Hong Kong",
+   "admissionsUrl": "https://admission.cuhk.edu.hk/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-hong-kong-hong-kong-university-of-science-and-technology",
+   "name": "Hong Kong University of Science and Technology",
+   "country": "Hong Kong",
+   "admissionsUrl": "https://join.hkust.edu.hk/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-hong-kong-hong-kong-polytechnic-university",
+   "name": "Hong Kong Polytechnic University",
+   "country": "Hong Kong",
+   "admissionsUrl": "https://www.polyu.edu.hk/study/ug/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-hong-kong-hong-kong-baptist-university",
+   "name": "Hong Kong Baptist University",
+   "country": "Hong Kong",
+   "admissionsUrl": "https://admissions.hkbu.edu.hk/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-ireland-trinity-college-dublin",
+   "name": "Trinity College Dublin",
+   "country": "Ireland",
+   "admissionsUrl": "https://www.tcd.ie/study/undergraduate/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-ireland-university-of-galway",
+   "name": "University of Galway",
+   "country": "Ireland",
+   "admissionsUrl": "https://www.universityofgalway.ie/undergrad-admissions/school-leavers/eu-efta/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-ireland-university-college-cork",
+   "name": "University College Cork",
+   "country": "Ireland",
+   "admissionsUrl": "https://www.ucc.ie/en/study/undergrad/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-ireland-dublin-city-university",
+   "name": "Dublin City University",
+   "country": "Ireland",
+   "admissionsUrl": "https://www.dcu.ie/registry/undergraduate-application-procedures-registry",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-netherlands-university-of-amsterdam",
+   "name": "University of Amsterdam",
+   "country": "Netherlands",
+   "admissionsUrl": "https://www.uva.nl/en/education/open-days/bachelors/bachelors-week/admissions.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-netherlands-delft-university-of-technology",
+   "name": "Delft University of Technology",
+   "country": "Netherlands",
+   "admissionsUrl": "https://www.tudelft.nl/en/education/admission-and-application",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-netherlands-utrecht-university",
+   "name": "Utrecht University",
+   "country": "Netherlands",
+   "admissionsUrl": "https://www.uu.nl/en/bachelors",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-netherlands-leiden-university",
+   "name": "Leiden University",
+   "country": "Netherlands",
+   "admissionsUrl": "https://www.universiteitleiden.nl/en/education/admission-and-application/bachelors",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-netherlands-university-of-groningen",
+   "name": "University of Groningen",
+   "country": "Netherlands",
+   "admissionsUrl": "https://www.rug.nl/education/bachelor/international-students/admission-and-application/?lang=en",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-netherlands-eindhoven-university-of-technology",
+   "name": "Eindhoven University of Technology",
+   "country": "Netherlands",
+   "admissionsUrl": "https://www.tue.nl/en/education/bachelor-college",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-germany-technical-university-of-munich",
+   "name": "Technical University of Munich",
+   "country": "Germany",
+   "admissionsUrl": "https://www.tum.de/en/studies/application",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-germany-ludwig-maximilian-university-of-munich",
+   "name": "Ludwig Maximilian University of Munich",
+   "country": "Germany",
+   "admissionsUrl": "https://www.lmu.de/en/study/degree-students/applications-for-admission/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-germany-heidelberg-university",
+   "name": "Heidelberg University",
+   "country": "Germany",
+   "admissionsUrl": "https://www.uni-heidelberg.de/en/study/application-enrolment/starting-the-first-academic-semester-of-your-degree-programme",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-germany-rwth-aachen-university",
+   "name": "RWTH Aachen University",
+   "country": "Germany",
+   "admissionsUrl": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/zugangsvoraussetzungen/~ddxd/zugangsvoraussetzung-fuer-den-bachelor-un/?lidx=1",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-germany-free-university-of-berlin",
+   "name": "Free University of Berlin",
+   "country": "Germany",
+   "admissionsUrl": "https://www.fu-berlin.de/en/studium/bewerbung/index.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-switzerland-eth-zurich",
+   "name": "ETH Zurich",
+   "country": "Switzerland",
+   "admissionsUrl": "https://ethz.ch/en/studies/bachelor/application/non-swiss-matriculation-certificate.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-switzerland-epfl",
+   "name": "EPFL",
+   "country": "Switzerland",
+   "admissionsUrl": "https://www.epfl.ch/education/admission/fr/admission/conditions-dadmission-inscription-bachelor/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-switzerland-university-of-zurich",
+   "name": "University of Zurich",
+   "country": "Switzerland",
+   "admissionsUrl": "https://www.uzh.ch/en/studies/application/bachelor.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-switzerland-university-of-basel",
+   "name": "University of Basel",
+   "country": "Switzerland",
+   "admissionsUrl": "https://www.unibas.ch/en/Studies/Application-Admission.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-switzerland-university-of-bern",
+   "name": "University of Bern",
+   "country": "Switzerland",
+   "admissionsUrl": "https://www.unibe.ch/studies/programs/bachelor/application/index_eng.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-japan-university-of-tokyo",
+   "name": "University of Tokyo",
+   "country": "Japan",
+   "admissionsUrl": "https://www.u-tokyo.ac.jp/en/prospective-students/undergraduate_admissions.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-japan-kyoto-university",
+   "name": "Kyoto University",
+   "country": "Japan",
+   "admissionsUrl": "https://www.kyoto-u.ac.jp/en/education-campus/education-and-admissions/undergraduate-degree-programs/how-to-apply",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-japan-tohoku-university",
+   "name": "Tohoku University",
+   "country": "Japan",
+   "admissionsUrl": "https://www.tohoku.ac.jp/en/admissions/admission_undergraduate.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-japan-waseda-university",
+   "name": "Waseda University",
+   "country": "Japan",
+   "admissionsUrl": "https://www.waseda.jp/inst/admission/en/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-japan-keio-university",
+   "name": "Keio University",
+   "country": "Japan",
+   "admissionsUrl": "https://www.keio.ac.jp/en/admissions/faculty/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-south-korea-seoul-national-university",
+   "name": "Seoul National University",
+   "country": "South Korea",
+   "admissionsUrl": "https://en.snu.ac.kr/admission/undergraduate/application",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-south-korea-kaist",
+   "name": "KAIST",
+   "country": "South Korea",
+   "admissionsUrl": "https://admission.kaist.ac.kr/intl-undergraduate/",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-south-korea-korea-university",
+   "name": "Korea University",
+   "country": "South Korea",
+   "admissionsUrl": "https://oia.korea.ac.kr/oia2026/Admission-Guide.do",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-south-korea-postech",
+   "name": "POSTECH",
+   "country": "South Korea",
+   "admissionsUrl": "https://adm-iu.postech.ac.kr/user/admission/guide/international.do",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-south-korea-sungkyunkwan-university",
+   "name": "Sungkyunkwan University",
+   "country": "South Korea",
+   "admissionsUrl": "https://admission-global.skku.edu/eng/index.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-united-arab-emirates-nyu-abu-dhabi",
+   "name": "NYU Abu Dhabi",
+   "country": "United Arab Emirates",
+   "admissionsUrl": "https://nyuad.nyu.edu/en/apply.html",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-united-arab-emirates-khalifa-university",
+   "name": "Khalifa University",
+   "country": "United Arab Emirates",
+   "admissionsUrl": "https://www.ku.ac.ae/undergraduate-admissions",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-united-arab-emirates-american-university-of-sharjah",
+   "name": "American University of Sharjah",
+   "country": "United Arab Emirates",
+   "admissionsUrl": "https://www.aus.edu/admissions/bachelors-degrees",
+   "checkedOn": "2026-12-06"
+  },
+  {
+   "id": "world-united-arab-emirates-zayed-university",
+   "name": "Zayed University",
+   "country": "United Arab Emirates",
+   "admissionsUrl": "https://www.zu.ac.ae/main/en/undergraduate-programs/admission-criteria",
+   "checkedOn": "2026-12-06"
+  }
+ ]
+}
