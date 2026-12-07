@@ -6,6 +6,28 @@
 // given), so its imports spell out ".js". See gotcha 1 in HANDOFF.md.
 import { isFutureDate, isValidISODate, todayISO } from './dates.js'
 import {
+  ACTIVITY_IMPACTS,
+  ACTIVITY_TIERS,
+  COURSE_LEVELS,
+  CURRICULA,
+  EARLY_CHOICES,
+  GPA_SCALES,
+  HELP_WITH,
+  MATTERS,
+  SCHOOL_TYPES,
+  SETTING_CHOICES,
+  SIZE_CHOICES,
+  STAGES,
+  SURE_LEVELS,
+  TEST_STATUSES,
+  WORRIES,
+  YES_NO_UNSURE,
+  type ActivityTag,
+  type Course,
+  type GpaScale,
+  type HelperProfile,
+} from './helperTypes.js'
+import {
   FALLBACK_CATEGORY,
   MAX_CATEGORY_LENGTH,
   MAX_CUSTOM_CATEGORIES,
@@ -251,4 +273,264 @@ export function cleanResumeDetails(raw: unknown): ResumeDetails {
 export function emailToPrefill(saved: ResumeDetails | undefined, accountEmail: string | undefined): string {
   if (saved) return saved.email
   return accountEmail ?? ''
+}
+
+// ---- High School Helper intake (Phase 20) ----
+//
+// One function checks the whole intake. The step screens use it to show
+// messages, and a backup restore uses it to keep only what is valid, so the
+// rules cannot drift apart. Empty is always allowed: a student can skip.
+
+export const HELPER_GRAD_YEAR_MIN = 2020
+export const HELPER_GRAD_YEAR_MAX = 2045
+export const MAX_MAJORS = 3
+export const MAX_MATTERS = 3
+export const MAX_HELP_WITH = 3
+export const MAX_COURSES = 80
+
+// The highest GPA each scale can hold. "Weighted" runs higher on the points scales.
+const UNWEIGHTED_MAX: Record<GpaScale, number> = { '4.0': 4, '5.0': 5, '100': 100, percentage: 100, ib45: 45, other: 1000 }
+const WEIGHTED_MAX: Record<GpaScale, number> = { '4.0': 6, '5.0': 6, '100': 120, percentage: 120, ib45: 45, other: 1000 }
+
+export type HelperErrors = Record<string, string>
+export interface HelperProfileResult {
+  ok: boolean
+  value: HelperProfile // only what passed; a bad field is left out, never repaired
+  errors: HelperErrors // keyed by field, e.g. "sat.math"
+}
+
+function isBlank(raw: unknown): boolean {
+  return raw === undefined || raw === null || (typeof raw === 'string' && raw.trim() === '')
+}
+
+function toNumber(raw: unknown): number {
+  return typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw.trim()) : NaN
+}
+
+class Checker {
+  errors: HelperErrors = {}
+
+  number(path: string, raw: unknown, min: number, max: number, label: string, whole = false): number | undefined {
+    if (isBlank(raw)) return undefined
+    const n = toNumber(raw)
+    if (!Number.isFinite(n) || n < min || n > max || (whole && !Number.isInteger(n))) {
+      this.errors[path] = `${label} must be ${whole ? 'a whole number ' : 'a number '}from ${min} to ${max}.`
+      return undefined
+    }
+    return n
+  }
+
+  oneOf<T extends string>(path: string, raw: unknown, allowed: readonly T[], label: string): T | undefined {
+    if (isBlank(raw)) return undefined
+    if (typeof raw === 'string' && (allowed as readonly string[]).includes(raw)) return raw as T
+    this.errors[path] = `Pick one of the choices for ${label}.`
+    return undefined
+  }
+
+  text(path: string, raw: unknown, max: number, label: string): string | undefined {
+    if (isBlank(raw)) return undefined
+    if (typeof raw !== 'string') {
+      this.errors[path] = `${label} should be text.`
+      return undefined
+    }
+    const value = raw.trim().replace(/\s+/g, ' ')
+    if (value.length > max) {
+      this.errors[path] = `Keep ${label} to ${max} characters or fewer.`
+      return undefined
+    }
+    return value
+  }
+
+  list<T extends string>(path: string, raw: unknown, allowed: readonly T[], max: number, label: string): T[] | undefined {
+    if (isBlank(raw)) return undefined
+    if (!Array.isArray(raw) || raw.some((x) => typeof x !== 'string' || !(allowed as readonly string[]).includes(x))) {
+      this.errors[path] = `Pick from the choices for ${label}.`
+      return undefined
+    }
+    const unique = [...new Set(raw as T[])]
+    if (unique.length > max) {
+      this.errors[path] = `Pick up to ${max} for ${label}.`
+      return undefined
+    }
+    return unique
+  }
+
+  date(path: string, raw: unknown, label: string): string | undefined {
+    if (isBlank(raw)) return undefined
+    if (typeof raw === 'string' && isValidISODate(raw)) return raw
+    this.errors[path] = `${label} must be a real date.`
+    return undefined
+  }
+}
+
+function drop<T extends object>(obj: T): T | undefined {
+  const kept = Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined))
+  return Object.keys(kept).length > 0 ? (kept as T) : undefined
+}
+
+function asRecord(raw: unknown): Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
+}
+
+export function validateHelperProfile(raw: unknown): HelperProfileResult {
+  const input = asRecord(raw)
+  const c = new Checker()
+
+  const scale = c.oneOf('gpaScale', input.gpaScale, GPA_SCALES, 'the grading scale')
+  const unweightedMax = scale ? UNWEIGHTED_MAX[scale] : 1000
+  const weightedMax = scale ? WEIGHTED_MAX[scale] : 1000
+  const gpaStep = scale === '4.0' || scale === '5.0'
+
+  const satIn = asRecord(input.sat)
+  const actIn = asRecord(input.act)
+  const psatIn = asRecord(input.psat)
+
+  const aLevels = c.text('predictedALevels', input.predictedALevels, 12, 'predicted A-levels')
+  let predictedALevels = aLevels?.toUpperCase()
+  if (predictedALevels && !/^(A\*|[A-E]){1,5}$/.test(predictedALevels)) {
+    c.errors.predictedALevels = 'Use letters like A*AA or ABB.'
+    predictedALevels = undefined
+  }
+
+  const value: HelperProfile = {
+    gradYear: c.number('gradYear', input.gradYear, HELPER_GRAD_YEAR_MIN, HELPER_GRAD_YEAR_MAX, 'Graduation year', true),
+    country: c.text('country', input.country, 60, 'country'),
+    region: c.text('region', input.region, 60, 'state or region'),
+    schoolName: c.text('schoolName', input.schoolName, 80, 'school name'),
+    schoolType: c.oneOf('schoolType', input.schoolType, SCHOOL_TYPES, 'school type'),
+    curriculum: c.oneOf('curriculum', input.curriculum, CURRICULA, 'curriculum'),
+    gpaScale: scale,
+    gpaUnweighted: c.number('gpaUnweighted', input.gpaUnweighted, 0, unweightedMax, 'Your GPA'),
+    gpaWeighted: c.number('gpaWeighted', input.gpaWeighted, 0, weightedMax, 'Your weighted GPA'),
+    classRank: c.number('classRank', input.classRank, 1, 5000, 'Class rank', true),
+    classSize: c.number('classSize', input.classSize, 1, 5000, 'Class size', true),
+    sat: drop({
+      status: c.oneOf('sat.status', satIn.status, TEST_STATUSES, 'the SAT'),
+      readingWriting: c.number('sat.readingWriting', satIn.readingWriting, 200, 800, 'SAT Reading and Writing', true),
+      math: c.number('sat.math', satIn.math, 200, 800, 'SAT Math', true),
+      total: c.number('sat.total', satIn.total, 400, 1600, 'SAT total', true),
+      plannedDate: c.date('sat.plannedDate', satIn.plannedDate, 'The SAT date'),
+    }),
+    act: drop({
+      status: c.oneOf('act.status', actIn.status, TEST_STATUSES, 'the ACT'),
+      composite: c.number('act.composite', actIn.composite, 1, 36, 'ACT composite', true),
+      english: c.number('act.english', actIn.english, 1, 36, 'ACT English', true),
+      math: c.number('act.math', actIn.math, 1, 36, 'ACT Math', true),
+      reading: c.number('act.reading', actIn.reading, 1, 36, 'ACT Reading', true),
+      science: c.number('act.science', actIn.science, 1, 36, 'ACT Science', true),
+      plannedDate: c.date('act.plannedDate', actIn.plannedDate, 'The ACT date'),
+    }),
+    psat: drop({
+      status: c.oneOf('psat.status', psatIn.status, TEST_STATUSES, 'the PSAT'),
+      // Kept loose on purpose: no PSAT range has been confirmed on an official page yet.
+      total: c.number('psat.total', psatIn.total, 0, 1600, 'PSAT total', true),
+      plannedDate: c.date('psat.plannedDate', psatIn.plannedDate, 'The PSAT date'),
+    }),
+    testOptionalPlan: typeof input.testOptionalPlan === 'boolean' ? input.testOptionalPlan : undefined,
+    englishTest: c.text('englishTest', input.englishTest, 40, 'the English test'),
+    predictedIb: c.number('predictedIb', input.predictedIb, 0, 45, 'Predicted IB points', true),
+    predictedALevels,
+    majorsSure: c.oneOf('majorsSure', input.majorsSure, SURE_LEVELS, 'how sure you are'),
+    sizePreference: c.oneOf('sizePreference', input.sizePreference, SIZE_CHOICES, 'size'),
+    settingPreference: c.oneOf('settingPreference', input.settingPreference, SETTING_CHOICES, 'setting'),
+    yearlyBudgetUsd: c.number('yearlyBudgetUsd', input.yearlyBudgetUsd, 0, 200000, 'Budget', true),
+    needsAid: c.oneOf('needsAid', input.needsAid, YES_NO_UNSURE, 'financial aid'),
+    earlyInterest: c.oneOf('earlyInterest', input.earlyInterest, EARLY_CHOICES, 'early applications'),
+    matters: c.list('matters', input.matters, MATTERS, MAX_MATTERS, 'what matters most'),
+    stage: c.oneOf('stage', input.stage, STAGES, 'where you are now'),
+    applyingThisYear: c.oneOf('applyingThisYear', input.applyingThisYear, YES_NO_UNSURE, 'applying this year'),
+    helpWith: c.list('helpWith', input.helpWith, HELP_WITH, MAX_HELP_WITH, 'what you want help with'),
+    worry: c.oneOf('worry', input.worry, WORRIES, 'your biggest worry'),
+    stateLive: c.text('stateLive', input.stateLive, 60, 'state'),
+  }
+
+  // Free-text lists (majors, countries) are cleaned by hand: any short words, not a fixed menu.
+  value.majors = freeList(c, 'majors', input.majors, MAX_MAJORS, 60, 'majors')
+  value.preferredCountries = freeList(c, 'preferredCountries', input.preferredCountries, 12, 60, 'countries')
+
+  // Weighted can never be lower than unweighted on the same scale.
+  if (
+    value.gpaUnweighted !== undefined &&
+    value.gpaWeighted !== undefined &&
+    gpaStep &&
+    value.gpaWeighted < value.gpaUnweighted
+  ) {
+    c.errors.gpaWeighted = "Your weighted GPA can't be lower than your unweighted one."
+    value.gpaWeighted = undefined
+  }
+  if (value.classRank !== undefined && value.classSize !== undefined && value.classRank > value.classSize) {
+    c.errors.classRank = "Your rank can't be bigger than your class size."
+    value.classRank = undefined
+  }
+
+  const cleaned = Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as HelperProfile
+  if (typeof input.updatedAt === 'number' && Number.isFinite(input.updatedAt)) cleaned.updatedAt = input.updatedAt
+  return { ok: Object.keys(c.errors).length === 0, value: cleaned, errors: c.errors }
+}
+
+function freeList(c: Checker, path: string, raw: unknown, max: number, each: number, label: string): string[] | undefined {
+  if (isBlank(raw)) return undefined
+  if (!Array.isArray(raw) || raw.some((x) => typeof x !== 'string')) {
+    c.errors[path] = `Your ${label} should be a list of words.`
+    return undefined
+  }
+  const items = [...new Set((raw as string[]).map((x) => x.trim().replace(/\s+/g, ' ')).filter((x) => x.length > 0))]
+  if (items.some((x) => x.length > each)) {
+    c.errors[path] = `Keep each of your ${label} to ${each} characters or fewer.`
+    return undefined
+  }
+  if (items.length > max) {
+    c.errors[path] = `Pick up to ${max} ${label}.`
+    return undefined
+  }
+  return items.length > 0 ? items : undefined
+}
+
+// ---- Helper courses and activity tags ----
+
+export type CourseResult = { ok: true; value: Course } | { ok: false; errors: HelperErrors }
+
+export function validateCourse(raw: unknown, id: string): CourseResult {
+  const input = asRecord(raw)
+  const c = new Checker()
+  const name = c.text('name', input.name, 80, 'the course name')
+  if (!name) c.errors.name = c.errors.name ?? 'Give the course a name.'
+  const gradeYear = c.number('gradeYear', input.gradeYear, 9, 12, 'The grade', true)
+  if (gradeYear === undefined) c.errors.gradeYear = c.errors.gradeYear ?? 'Pick the grade (9 to 12).'
+  const level = c.oneOf('level', input.level, COURSE_LEVELS, 'the level')
+  if (!level) c.errors.level = c.errors.level ?? 'Pick the level.'
+  const planned = input.planned === true
+  const apScore = c.number('apScore', input.apScore, 1, 5, 'An AP score', true)
+  if (apScore !== undefined && (level !== 'ap' || planned)) {
+    c.errors.apScore = 'Only a course you took at AP level can have an AP score.'
+  }
+  if (Object.keys(c.errors).length > 0 || !name || gradeYear === undefined || !level) return { ok: false, errors: c.errors }
+  return { ok: true, value: { id, name, gradeYear, level, planned, ...(apScore !== undefined ? { apScore } : {}) } }
+}
+
+// For restoring a backup: keep the courses that pass, drop the rest.
+export function cleanCourses(raw: unknown): Course[] {
+  if (!Array.isArray(raw)) return []
+  const kept: Course[] = []
+  for (const item of raw.slice(0, MAX_COURSES)) {
+    const id = asRecord(item).id
+    if (typeof id !== 'string' || id.length === 0) continue
+    const result = validateCourse(item, id)
+    if (result.ok) kept.push(result.value)
+  }
+  return kept
+}
+
+export function cleanActivityTags(raw: unknown, knownAchievementIds?: ReadonlySet<string>): ActivityTag[] {
+  if (!Array.isArray(raw)) return []
+  const kept: ActivityTag[] = []
+  for (const item of raw) {
+    const t = asRecord(item)
+    if (typeof t.achievementId !== 'string' || t.achievementId.length === 0) continue
+    if (knownAchievementIds && !knownAchievementIds.has(t.achievementId)) continue
+    if (!(ACTIVITY_TIERS as readonly unknown[]).includes(t.tier)) continue
+    if (!(ACTIVITY_IMPACTS as readonly unknown[]).includes(t.impact)) continue
+    kept.push({ achievementId: t.achievementId, tier: t.tier as ActivityTag['tier'], impact: t.impact as ActivityTag['impact'] })
+  }
+  return kept
 }

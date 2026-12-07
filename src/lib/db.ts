@@ -6,6 +6,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { STARTER_CATEGORIES, type Achievement, type Photo, type Ranking, type ScoutMessage, type Setting } from './types'
 import { cleanCustomCategories } from './validation'
+import type { ActivityTag, Course, SavedCollege } from './helperTypes'
 import { currentProfileId, databaseNameFor } from './family'
 
 export class TrophyCaseDB extends Dexie {
@@ -14,6 +15,10 @@ export class TrophyCaseDB extends Dexie {
   rankings!: EntityTable<Ranking, 'achievementId'>
   settings!: EntityTable<Setting, 'key'>
   scoutMessages!: EntityTable<ScoutMessage, 'id'>
+  // Phase 20: the High School Helper's own tables.
+  courses!: EntityTable<Course, 'id'>
+  activityTags!: EntityTable<ActivityTag, 'achievementId'>
+  savedColleges!: EntityTable<SavedCollege, 'id'>
 
   constructor(name = 'trophy-case') {
     super(name)
@@ -61,6 +66,19 @@ export class TrophyCaseDB extends Dexie {
         const custom = cleanCustomCategories([...inUse].sort())
         if (custom.length > 0) await tx.table('settings').put({ key: 'customCategories', value: custom })
       })
+    // Version 5 (Phase 20) adds the Helper's courses, activity tags and saved
+    // colleges. The intake answers themselves are one row in `settings`.
+    // Nothing that is already stored changes.
+    this.version(5).stores({
+      achievements: 'id, date, category, createdAt',
+      photos: 'id, achievementId, [achievementId+order]',
+      rankings: 'achievementId',
+      settings: 'key',
+      scoutMessages: 'id, at',
+      courses: 'id, gradeYear',
+      activityTags: 'achievementId',
+      savedColleges: 'id, addedAt',
+    })
   }
 }
 

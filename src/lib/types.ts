@@ -110,7 +110,7 @@ export interface RecommendationSet {
 // categories the user made (Phase 9), and the name and the last "what's
 // new" list seen (Phase 12).
 export interface Setting {
-  key: 'goal' | 'recommendations' | 'customCategories' | 'profileSummary' | 'name' | 'whatsNewSeen' | 'lastAppliedEdit' | 'profileHeadshot' | 'resumeDetails' | 'resumePolish' | 'resumeExportedAt'
+  key: 'goal' | 'recommendations' | 'customCategories' | 'profileSummary' | 'name' | 'whatsNewSeen' | 'lastAppliedEdit' | 'profileHeadshot' | 'resumeDetails' | 'resumePolish' | 'resumeExportedAt' | 'helperProfile'
   value: unknown
 }
 
