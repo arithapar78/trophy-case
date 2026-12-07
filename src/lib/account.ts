@@ -42,6 +42,8 @@ export interface ServerConfig {
   devLogin: boolean
   accountsReady: boolean
   billing: BillingConfig
+  // Phase 20. Missing on an older server, which counts as off.
+  helperPaywall?: { enabled: boolean }
 }
 
 const TOKEN_KEY = 'trophy-case.session'

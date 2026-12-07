@@ -5,7 +5,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { sendJson } from '../server/http.js'
-import { mockBillingAllowed, proEnabled } from '../server/billing.js'
+import { helperPaywallEnabled, mockBillingAllowed, proEnabled } from '../server/billing.js'
 import { accountsReady, isProduction } from '../server/storeInstance.js'
 import { PRO_PRICE_TEXT, stripeConfigured } from '../server/stripe.js'
 
@@ -18,6 +18,7 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
     googleClientId: process.env.GOOGLE_CLIENT_ID || null,
     devLogin: devLoginAllowed(),
     accountsReady: accountsReady(),
+    helperPaywall: { enabled: helperPaywallEnabled() },
     billing: {
       available: proEnabled() && (stripeConfigured() || mockBillingAllowed()),
       mock: mockBillingAllowed(),

@@ -26,6 +26,15 @@ export function proEnabled(): boolean {
   return value === '1' || value === 'true'
 }
 
+// Phase 20: the High School Helper's own switch, separate from ENABLE_PRO.
+// Off (the default) the Helper is a free beta and the plan popup just says
+// so. On, the popup's button turns into a disabled "Subscribe" and the Helper
+// stays closed until billing for the $20 plan is built in a later phase.
+export function helperPaywallEnabled(): boolean {
+  const value = process.env.HSH_PAYWALL_ENABLED
+  return value === '1' || value === 'true'
+}
+
 // Finds the account a Stripe message is about, by the user id Stripe echoed
 // back to us, falling back to the Stripe customer id we stored earlier.
 export async function findUserForChange(store: Store, change: PlanChange): Promise<User | undefined> {
