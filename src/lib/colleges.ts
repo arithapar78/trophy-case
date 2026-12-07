@@ -19,8 +19,18 @@ export interface UsGpaRecord {
   id: string // matches UsCollege.id
   averageGpa?: number
   averageGpaScale?: number
-  share375Plus?: number // percent of first-years in the top GPA band the document prints
-  source: HandSource & { documentYear: string; item: string }
+  // The Common Data Set does not say if a GPA is weighted. 'weighted' only
+  // where the number is above 4.0; every other school is 'not-stated' and the
+  // chance formula treats it as possibly weighted.
+  weighting: 'weighted' | 'not-stated'
+  note?: string
+  source: HandSource & {
+    documentYear: string
+    item: string // "C12"
+    page: number | string
+    lineRead: string // the exact text the number was read from
+    landingPageUrl?: string // the school's own page that lists the file
+  }
 }
 
 // What a UK university itself publishes as its usual entry requirement.
@@ -33,6 +43,8 @@ export interface UkRecord {
   ibLow?: number
   ibHigh?: number
   variesByCourse: boolean
+  policyOnly?: boolean // a policy and a link only; no grades recorded
+  note?: string
   source: HandSource & { appliesToEntry?: string }
 }
 

@@ -1,335 +1,348 @@
 {
- "about": "What each UK university itself publishes as its usual undergraduate entry requirement, read from its own pages on the dates shown. Only what a page states is recorded; a school with no stated figure says 'varies by course'. Oxford, UCL, Cardiff, Nottingham, Bath, Liverpool, Newcastle, Leicester, Royal Holloway, Queen's Belfast, Swansea, Strathclyde and Heriot-Watt are left out because their general pages could not be read.",
- "records": [
-  {
-   "id": "uk-durham-university",
-   "name": "Durham University",
-   "country": "England",
-   "aLevelLow": "BBB",
-   "aLevelHigh": "A*A*A",
-   "ibLow": 33,
-   "ibHigh": 38,
-   "variesByCourse": false,
-   "note": "General range stated on the page. Its table also lists BBC (IB 32) and BCC (IB 31).",
-   "source": {
-    "url": "https://www.durham.ac.uk/study/undergraduate/how-to-apply/entry-requirements/uk-students/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-imperial-college-london",
-   "name": "Imperial College London",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.imperial.ac.uk/study/help-centre/undergraduate-admissions/-what-are-the-entry-requirements-and-what-qualifications-do-you-accept.php",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-king-s-college-london",
-   "name": "King's College London",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.kcl.ac.uk/study/undergraduate/how-to-apply/entry-requirements",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-lancaster-university",
-   "name": "Lancaster University",
-   "country": "England",
-   "aLevelLow": "BBB",
-   "aLevelHigh": "AAA",
-   "ibLow": 30,
-   "ibHigh": 36,
-   "variesByCourse": true,
-   "note": "Some courses ask for more, for example A*AA.",
-   "source": {
-    "url": "https://www.lancaster.ac.uk/study/entry-requirements/undergraduate-qualifications/",
-    "checkedOn": "2026-12-06",
-    "appliesToEntry": "2027"
-   }
-  },
-  {
-   "id": "uk-london-school-of-economics-and-political-science",
-   "name": "London School of Economics and Political Science",
-   "country": "England",
-   "ibLow": 37,
-   "ibHigh": 39,
-   "variesByCourse": true,
-   "note": "IB: 37 points (666 at HL) up to 39 (766 at HL). A-level offers are listed on each programme page.",
-   "source": {
-    "url": "https://www.lse.ac.uk/study-at-lse/Undergraduate/Prospective-Students/How-to-Apply/entry-requirements",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-loughborough-university",
-   "name": "Loughborough University",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.lboro.ac.uk/international/apply/entry-requirements/undergraduate/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-queen-mary-university-of-london",
-   "name": "Queen Mary University of London",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.qmul.ac.uk/undergraduate/coursefinder/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-soas-university-of-london",
-   "name": "SOAS University of London",
-   "country": "England",
-   "aLevelLow": "BBB",
-   "aLevelHigh": "AAB",
-   "ibLow": 30,
-   "ibHigh": 34,
-   "variesByCourse": true,
-   "note": "Three tiers: AAB (IB 34), ABB (IB 32), BBB (IB 30). Some programmes add conditions.",
-   "source": {
-    "url": "https://www.soas.ac.uk/study/undergraduate/undergraduate-entry-requirements",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-aberdeen",
-   "name": "University of Aberdeen",
-   "country": "Scotland",
-   "aLevelLow": "BBC",
-   "aLevelHigh": "AAA",
-   "ibLow": 30,
-   "ibHigh": 36,
-   "variesByCourse": true,
-   "note": "Most degrees BBC (IB 30). Biomedical Sciences and Law BBB (IB 34). Medicine AAA (IB 36).",
-   "source": {
-    "url": "https://www.abdn.ac.uk/study/undergraduate/requirements/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-birmingham",
-   "name": "University of Birmingham",
-   "country": "England",
-   "ibLow": 32,
-   "variesByCourse": true,
-   "note": "IB: minimum overall 32. A-level offers vary by course.",
-   "source": {
-    "url": "https://www.birmingham.ac.uk/study/undergraduate/apply/entry-requirements",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-bristol",
-   "name": "University of Bristol",
-   "country": "England",
-   "ibLow": 32,
-   "ibHigh": 40,
-   "variesByCourse": true,
-   "note": "IB: at least 32 points, with some courses as high as 40. A-level offers vary by course.",
-   "source": {
-    "url": "https://www.bristol.ac.uk/international/countries/baccalaureates.html",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-cambridge",
-   "name": "University of Cambridge",
-   "country": "England",
-   "ibLow": 41,
-   "ibHigh": 42,
-   "variesByCourse": true,
-   "note": "IB: minimum offers are 41 to 42 points with 776 at Higher Level. A-level offers vary by course, see the course pages.",
-   "source": {
-    "url": "https://www.undergraduate.study.cam.ac.uk/apply/before/accepted-qualifications",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-east-anglia",
-   "name": "University of East Anglia",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.uea.ac.uk/apply/our-admissions-policy",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-edinburgh",
-   "name": "University of Edinburgh",
-   "country": "Scotland",
-   "aLevelLow": "ABB",
-   "aLevelHigh": "A*AA",
-   "ibLow": 34,
-   "ibHigh": 39,
-   "variesByCourse": true,
-   "note": "Page lists AAA to ABB, or A*AA to A*AB when taken in one set of exams. Individual degrees vary.",
-   "source": {
-    "url": "https://study.ed.ac.uk/undergraduate/entry-requirements/understanding/standard",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-exeter",
-   "name": "University of Exeter",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.exeter.ac.uk/study/undergraduate/entry-requirements/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-glasgow",
-   "name": "University of Glasgow",
-   "country": "Scotland",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.gla.ac.uk/undergraduate/how-to-apply-for-an-undergraduate-degree/entry-requirements/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-kent",
-   "name": "University of Kent",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.kent.ac.uk/applicants/policies/admissions-procedures",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-leeds",
-   "name": "University of Leeds",
-   "country": "England",
-   "ibLow": 31,
-   "variesByCourse": true,
-   "note": "IB: minimum 31. A-level offers vary by course (Course Search).",
-   "source": {
-    "url": "https://www.leeds.ac.uk/undergraduate-how-to-apply/doc/accepted-qualifications",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-manchester",
-   "name": "University of Manchester",
-   "country": "England",
-   "aLevelLow": "ABB",
-   "aLevelHigh": "AAA",
-   "ibLow": 30,
-   "ibHigh": 39,
-   "variesByCourse": true,
-   "note": "Most courses are in the region of AAA to ABB. Some courses are higher.",
-   "source": {
-    "url": "https://www.manchester.ac.uk/study/undergraduate/applying/before-you-apply/entry-requirements/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-reading",
-   "name": "University of Reading",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.reading.ac.uk/ready-to-study/study/how-to-apply/entry-requirements-ug",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-sheffield",
-   "name": "University of Sheffield",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://sheffield.ac.uk/undergraduate/apply/a-levels",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-southampton",
-   "name": "University of Southampton",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.southampton.ac.uk/my/undergraduate/apply/entry_requirements.page",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-st-andrews",
-   "name": "University of St Andrews",
-   "country": "Scotland",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.st-andrews.ac.uk/subjects/entry/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-surrey",
-   "name": "University of Surrey",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.surrey.ac.uk/apply/undergraduate/how-to-apply-through-ucas",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-sussex",
-   "name": "University of Sussex",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.sussex.ac.uk/study/undergraduate/apply",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-warwick",
-   "name": "University of Warwick",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://warwick.ac.uk/study/undergraduate/apply/entry-requirements/",
-    "checkedOn": "2026-12-06"
-   }
-  },
-  {
-   "id": "uk-university-of-york",
-   "name": "University of York",
-   "country": "England",
-   "variesByCourse": true,
-   "note": "No single general range is published. Entry requirements are set for each course.",
-   "source": {
-    "url": "https://www.york.ac.uk/study/undergraduate/applying/entry/",
-    "checkedOn": "2026-12-06"
-   }
-  }
- ]
+  "about": "What each UK university itself publishes as its usual undergraduate entry requirement, read from its own pages on the dates shown. Only what a page states is recorded; a school with no stated figure says 'varies by course'. Oxford, UCL, Cardiff, Nottingham, Bath, Liverpool, Newcastle, Leicester, Queen's Belfast, Swansea, Strathclyde and Heriot-Watt are left out because their general pages could not be read. Royal Holloway is included as policy only, with a link and no grades.",
+  "records": [
+    {
+      "id": "uk-durham-university",
+      "name": "Durham University",
+      "country": "England",
+      "aLevelLow": "BBB",
+      "aLevelHigh": "A*A*A",
+      "ibLow": 33,
+      "ibHigh": 38,
+      "variesByCourse": false,
+      "note": "General range stated on the page. Its table also lists BBC (IB 32) and BCC (IB 31).",
+      "source": {
+        "url": "https://www.durham.ac.uk/study/undergraduate/how-to-apply/entry-requirements/uk-students/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-imperial-college-london",
+      "name": "Imperial College London",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.imperial.ac.uk/study/help-centre/undergraduate-admissions/-what-are-the-entry-requirements-and-what-qualifications-do-you-accept.php",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-king-s-college-london",
+      "name": "King's College London",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.kcl.ac.uk/study/undergraduate/how-to-apply/entry-requirements",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-lancaster-university",
+      "name": "Lancaster University",
+      "country": "England",
+      "aLevelLow": "BBB",
+      "aLevelHigh": "AAA",
+      "ibLow": 30,
+      "ibHigh": 36,
+      "variesByCourse": true,
+      "note": "Some courses ask for more, for example A*AA.",
+      "source": {
+        "url": "https://www.lancaster.ac.uk/study/entry-requirements/undergraduate-qualifications/",
+        "checkedOn": "2026-12-06",
+        "appliesToEntry": "2027"
+      }
+    },
+    {
+      "id": "uk-london-school-of-economics-and-political-science",
+      "name": "London School of Economics and Political Science",
+      "country": "England",
+      "ibLow": 37,
+      "ibHigh": 39,
+      "variesByCourse": true,
+      "note": "IB: 37 points (666 at HL) up to 39 (766 at HL). A-level offers are listed on each programme page.",
+      "source": {
+        "url": "https://www.lse.ac.uk/study-at-lse/Undergraduate/Prospective-Students/How-to-Apply/entry-requirements",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-loughborough-university",
+      "name": "Loughborough University",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.lboro.ac.uk/international/apply/entry-requirements/undergraduate/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-queen-mary-university-of-london",
+      "name": "Queen Mary University of London",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.qmul.ac.uk/undergraduate/coursefinder/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-royal-holloway-university-of-london",
+      "name": "Royal Holloway, University of London",
+      "country": "England",
+      "variesByCourse": true,
+      "policyOnly": true,
+      "note": "Policy only, check their page. Its admissions policy says offers are normally based on three A-levels and, for most courses, five GCSEs at grade 4 or above including Maths and English. Entry grades are set for each course and no course page could be read, so no grades are recorded here.",
+      "source": {
+        "url": "https://www.royalholloway.ac.uk/studying-here/applying/undergraduate/how-to-apply/",
+        "checkedOn": "2026-12-07",
+        "appliesToEntry": "2026/27 admissions policy"
+      }
+    },
+    {
+      "id": "uk-soas-university-of-london",
+      "name": "SOAS University of London",
+      "country": "England",
+      "aLevelLow": "BBB",
+      "aLevelHigh": "AAB",
+      "ibLow": 30,
+      "ibHigh": 34,
+      "variesByCourse": true,
+      "note": "Three tiers: AAB (IB 34), ABB (IB 32), BBB (IB 30). Some programmes add conditions.",
+      "source": {
+        "url": "https://www.soas.ac.uk/study/undergraduate/undergraduate-entry-requirements",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-aberdeen",
+      "name": "University of Aberdeen",
+      "country": "Scotland",
+      "aLevelLow": "BBC",
+      "aLevelHigh": "AAA",
+      "ibLow": 30,
+      "ibHigh": 36,
+      "variesByCourse": true,
+      "note": "Most degrees BBC (IB 30). Biomedical Sciences and Law BBB (IB 34). Medicine AAA (IB 36).",
+      "source": {
+        "url": "https://www.abdn.ac.uk/study/undergraduate/requirements/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-birmingham",
+      "name": "University of Birmingham",
+      "country": "England",
+      "ibLow": 32,
+      "variesByCourse": true,
+      "note": "IB: minimum overall 32. A-level offers vary by course.",
+      "source": {
+        "url": "https://www.birmingham.ac.uk/study/undergraduate/apply/entry-requirements",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-bristol",
+      "name": "University of Bristol",
+      "country": "England",
+      "ibLow": 32,
+      "ibHigh": 40,
+      "variesByCourse": true,
+      "note": "IB: at least 32 points, with some courses as high as 40. A-level offers vary by course.",
+      "source": {
+        "url": "https://www.bristol.ac.uk/international/countries/baccalaureates.html",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-cambridge",
+      "name": "University of Cambridge",
+      "country": "England",
+      "ibLow": 41,
+      "ibHigh": 42,
+      "variesByCourse": true,
+      "note": "IB: minimum offers are 41 to 42 points with 776 at Higher Level. A-level offers vary by course, see the course pages.",
+      "source": {
+        "url": "https://www.undergraduate.study.cam.ac.uk/apply/before/accepted-qualifications",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-east-anglia",
+      "name": "University of East Anglia",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.uea.ac.uk/apply/our-admissions-policy",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-edinburgh",
+      "name": "University of Edinburgh",
+      "country": "Scotland",
+      "aLevelLow": "ABB",
+      "aLevelHigh": "A*AA",
+      "ibLow": 34,
+      "ibHigh": 39,
+      "variesByCourse": true,
+      "note": "Page lists AAA to ABB, or A*AA to A*AB when taken in one set of exams. Individual degrees vary.",
+      "source": {
+        "url": "https://study.ed.ac.uk/undergraduate/entry-requirements/understanding/standard",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-exeter",
+      "name": "University of Exeter",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.exeter.ac.uk/study/undergraduate/entry-requirements/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-glasgow",
+      "name": "University of Glasgow",
+      "country": "Scotland",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.gla.ac.uk/undergraduate/how-to-apply-for-an-undergraduate-degree/entry-requirements/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-kent",
+      "name": "University of Kent",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.kent.ac.uk/applicants/policies/admissions-procedures",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-leeds",
+      "name": "University of Leeds",
+      "country": "England",
+      "ibLow": 31,
+      "variesByCourse": true,
+      "note": "IB: minimum 31. A-level offers vary by course (Course Search).",
+      "source": {
+        "url": "https://www.leeds.ac.uk/undergraduate-how-to-apply/doc/accepted-qualifications",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-manchester",
+      "name": "University of Manchester",
+      "country": "England",
+      "aLevelLow": "ABB",
+      "aLevelHigh": "AAA",
+      "ibLow": 30,
+      "ibHigh": 39,
+      "variesByCourse": true,
+      "note": "Most courses are in the region of AAA to ABB. Some courses are higher.",
+      "source": {
+        "url": "https://www.manchester.ac.uk/study/undergraduate/applying/before-you-apply/entry-requirements/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-reading",
+      "name": "University of Reading",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.reading.ac.uk/ready-to-study/study/how-to-apply/entry-requirements-ug",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-sheffield",
+      "name": "University of Sheffield",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://sheffield.ac.uk/undergraduate/apply/a-levels",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-southampton",
+      "name": "University of Southampton",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.southampton.ac.uk/my/undergraduate/apply/entry_requirements.page",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-st-andrews",
+      "name": "University of St Andrews",
+      "country": "Scotland",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.st-andrews.ac.uk/subjects/entry/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-surrey",
+      "name": "University of Surrey",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.surrey.ac.uk/apply/undergraduate/how-to-apply-through-ucas",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-sussex",
+      "name": "University of Sussex",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.sussex.ac.uk/study/undergraduate/apply",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-warwick",
+      "name": "University of Warwick",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://warwick.ac.uk/study/undergraduate/apply/entry-requirements/",
+        "checkedOn": "2026-12-06"
+      }
+    },
+    {
+      "id": "uk-university-of-york",
+      "name": "University of York",
+      "country": "England",
+      "variesByCourse": true,
+      "note": "No single general range is published. Entry requirements are set for each course.",
+      "source": {
+        "url": "https://www.york.ac.uk/study/undergraduate/applying/entry/",
+        "checkedOn": "2026-12-06"
+      }
+    }
+  ]
 }

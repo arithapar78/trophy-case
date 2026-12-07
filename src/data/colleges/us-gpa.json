@@ -1,0 +1,293 @@
+{
+  "about": "Average high school GPA of enrolled first-years, item C12 of each school's own Common Data Set, read from the school's file by a person on the date shown. The document does not say whether a GPA is weighted. 'weighted' is used only where the number is above 4.0 (impossible unweighted on a 4.0 scale); everything else is 'not-stated' and must be treated as possibly weighted. A school not listed has no GPA here. Not included: Northeastern (the 4.22 figure could not be found in its 2022-23, 2023-24 or 2024-25 files) and schools whose C12 was blank, zero or N/A.",
+  "records": [
+    {
+      "id": "us-211440",
+      "name": "Carnegie Mellon University",
+      "averageGpa": 3.97,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://www.cmu.edu/ira/CDS/pdf/cds_2026-27/cds_2026_c-first-year-first-time-admission.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2026-27",
+        "item": "C12",
+        "page": 7,
+        "lineRead": "Average high school GPA of all degree-seeking, first-time, first-year, (freshman) students who submitted GPA: 3.97",
+        "landingPageUrl": "https://www.cmu.edu/ira/CDS/"
+      }
+    },
+    {
+      "id": "us-139658",
+      "name": "Emory University",
+      "averageGpa": 3.8,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://provost.emory.edu/planning-administration/_includes/documents/sections/institutional-data/emory-common-date-set-2025-2026.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 12,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year 3.80",
+        "landingPageUrl": "https://provost.emory.edu/planning-administration/data/common-data-set.html"
+      }
+    },
+    {
+      "id": "us-139755",
+      "name": "Georgia Institute of Technology",
+      "averageGpa": 4.17,
+      "averageGpaScale": 4,
+      "weighting": "weighted",
+      "source": {
+        "url": "https://irp.gatech.edu/sites/default/files/CDS/CDS_2025-2026_FINAL_R4_03JUN2026.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 12,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year 4.17",
+        "landingPageUrl": "https://irp.gatech.edu/common-data-set"
+      }
+    },
+    {
+      "id": "us-214777",
+      "name": "Pennsylvania State University (University Park)",
+      "averageGpa": 3.67,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://opair.psu.edu/files/2026/09/CDS_2025_2026_UniversityPark_v3.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 16,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year 3.67",
+        "landingPageUrl": "https://opair.psu.edu/institutional-research/projects/cds"
+      }
+    },
+    {
+      "id": "us-199120",
+      "name": "University of North Carolina at Chapel Hill",
+      "averageGpa": 4.47,
+      "averageGpaScale": 4,
+      "weighting": "weighted",
+      "source": {
+        "url": "https://oira.unc.edu/wp-content/uploads/sites/297/2026/06/CDS_UNCCH_2025-26_20260615.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 14,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year students who submitted GPA: 4.47",
+        "landingPageUrl": "https://oira.unc.edu/reports/reports-archives/common-data-set/"
+      }
+    },
+    {
+      "id": "us-123961",
+      "name": "University of Southern California",
+      "averageGpa": 3.85,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://oir.usc.edu/wp-content/uploads/sites/3/2026/10/CDS_2025-26_FINAL.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 12,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year 3.85",
+        "landingPageUrl": "https://oir.usc.edu/statistics-data-visualization/common-data-set/"
+      }
+    },
+    {
+      "id": "us-166027",
+      "name": "Harvard University",
+      "averageGpa": 4.21,
+      "averageGpaScale": 4,
+      "weighting": "weighted",
+      "source": {
+        "url": "https://oira.harvard.edu/files/2025/06/HarvardUniversity_CDS_2024-2025.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2024-25",
+        "item": "C12",
+        "page": 11,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year students who submitted GPA: 4.21",
+        "landingPageUrl": "https://oira.harvard.edu/common-data-set/"
+      }
+    },
+    {
+      "id": "us-193900",
+      "name": "New York University",
+      "averageGpa": 3.81,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://www.nyu.edu/content/dam/nyu/institutionalResearch/documents/cds-on-website/2024-2025%20(pdf,%20file%20size%20907KB).pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2024-25",
+        "item": "C12",
+        "page": 11,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year 3.81",
+        "landingPageUrl": "https://www.nyu.edu/employees/resources-and-services/administrative-services/institutional-research/self-service-reporting-resources/factbook.html"
+      }
+    },
+    {
+      "id": "us-134130",
+      "name": "University of Florida",
+      "averageGpa": 3.9,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://data-apps.ir.aa.ufl.edu/public/cds/CDS%202025-26_v8_08.14.2026.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 15,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year students 3.9",
+        "landingPageUrl": "https://ir.aa.ufl.edu/reports/cds-reports/"
+      }
+    },
+    {
+      "id": "us-162928",
+      "name": "Johns Hopkins University",
+      "averageGpa": 3.93,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://oira.jhu.edu/wp-content/uploads/CDS_2024-2025_JHU.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2024-25",
+        "item": "C12",
+        "page": 11,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year students who submitted GPA: 3.93",
+        "landingPageUrl": "https://oira.jhu.edu/common-data-set-2024-25/"
+      }
+    },
+    {
+      "id": "us-236948",
+      "name": "University of Washington (Seattle)",
+      "averageGpa": 3.84,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://finance.uw.edu/iads/files/docs/ipeds/common_data_set/cds_2025-2026_seattle.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 21,
+        "lineRead": "Average High School GPA 3.84",
+        "landingPageUrl": "https://finance.uw.edu/iads/iads-teams/institutional-reporting-analysis/external-reporting/common-data-set"
+      }
+    },
+    {
+      "id": "us-170976",
+      "name": "University of Michigan (Ann Arbor)",
+      "averageGpa": 3.9,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://obp.umich.edu/wp-content/uploads/pubdata/cds/cds_2025-26_umaa.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 24,
+        "lineRead": "Average high school GPA: 3.9",
+        "landingPageUrl": "https://obp.umich.edu/common-data-set/"
+      }
+    },
+    {
+      "id": "us-110680",
+      "name": "University of California, San Diego",
+      "averageGpa": 3.88,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://ir.ucsd.edu/stats/undergrad/CDS-2025-2026-Final4.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 11,
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year students 3.88",
+        "landingPageUrl": "https://ir.ucsd.edu/stats/undergrad/index.html"
+      }
+    },
+    {
+      "id": "us-104151",
+      "name": "Arizona State University (Campus Immersion)",
+      "averageGpa": 3.52,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://uoia.asu.edu/sites/g/files/litvpz1436/files/2026-06/CDS%202025-26%20-%20ASU%20Campus%20Immersion.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 12,
+        "lineRead": "first-year students who submitted GPA: 3.52",
+        "landingPageUrl": "https://uoia.asu.edu/common-data-set"
+      }
+    },
+    {
+      "id": "us-201645",
+      "name": "Case Western Reserve University",
+      "averageGpa": 3.78,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://case.edu/ir/sites/default/files/2026-02/CDS%202025-26%20Adjusted%20Final.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": 13,
+        "lineRead": "C12 3.78",
+        "landingPageUrl": "https://case.edu/ir/common-data-set-0"
+      }
+    },
+    {
+      "id": "us-164988",
+      "name": "Boston University",
+      "averageGpa": 3.9,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://www.bu.edu/asir/files/2026/05/2024-2025-Common-Data-Set.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2024-25",
+        "item": "C12",
+        "page": 7,
+        "lineRead": "submitted GPA 3.9",
+        "landingPageUrl": "https://www.bu.edu/asir/bu-facts/common-data-set/cds-archive/"
+      }
+    },
+    {
+      "id": "us-221999",
+      "name": "Vanderbilt University",
+      "averageGpa": 3.895,
+      "averageGpaScale": 4,
+      "weighting": "not-stated",
+      "source": {
+        "url": "https://cdn.vanderbilt.edu/vu-wpfsx/wp-content/uploads/sites/70/2026/07/CDS_2025-2026.xlsx",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2025-26",
+        "item": "C12",
+        "page": "sheet CDS-C, cell E243",
+        "lineRead": "C12 Average high school GPA of all degree-seeking, first-time, first-year students who submitted GPA: 3.895",
+        "landingPageUrl": "https://www.vanderbilt.edu/data/public-data/common-data-sets/"
+      }
+    },
+    {
+      "id": "us-110644",
+      "name": "University of California, Davis",
+      "averageGpa": 4.1,
+      "averageGpaScale": 4,
+      "weighting": "weighted",
+      "source": {
+        "url": "https://aggiedata.ucdavis.edu/sites/g/files/dgvnsk1841/files/media/documents/CDS%202023-24%20UCD.pdf",
+        "checkedOn": "2026-12-07",
+        "documentYear": "2023-24",
+        "item": "C12",
+        "page": 17,
+        "lineRead": "Average high school GPA of all degree-seeking, first-time, first-year students who submitted GPA: 4.1"
+      },
+      "note": "Older than the other schools: the newest Common Data Set found for this school was 2023-24."
+    }
+  ]
+}
