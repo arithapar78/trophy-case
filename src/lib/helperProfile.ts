@@ -3,6 +3,7 @@
 // anywhere; only the AI features, when the student taps them, send a few of
 // these numbers, and that is decided in the AI code, not here.
 
+import { liveQuery } from 'dexie'
 import { db } from './db'
 import { validateHelperProfile, type HelperErrors } from './validation'
 import type { HelperProfile } from './helperTypes'
@@ -57,4 +58,11 @@ export async function updateHelperProfile(
 ): Promise<{ ok: true; value: HelperProfile } | { ok: false; errors: HelperErrors }> {
   const current = await getHelperProfile()
   return saveHelperProfile({ ...current, ...changes }, now)
+}
+
+// Calls back now and again whenever the saved answers change from anywhere
+// (a new answer, a restore, Delete everything), so no screen shows stale ones.
+export function watchHelperProfile(onChange: (profile: HelperProfile) => void): () => void {
+  const subscription = liveQuery(() => getHelperProfile()).subscribe({ next: onChange, error: () => undefined })
+  return () => subscription.unsubscribe()
 }

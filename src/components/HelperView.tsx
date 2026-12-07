@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react'
+import HelperHome from './HelperHome'
+import HelperIntake from './HelperIntake'
 import PlanPopup from './PlanPopup'
 import { fetchConfig } from '../lib/account'
+import { currentChild, isUnder13 } from '../lib/family'
 import { hasSeenPlan, helperIsOpen, markPlanSeen } from '../lib/helperPlan'
 
-// The High School Helper tab. Step (b) of Phase 20: the plan popup and its
-// switch. The college data and the intake arrive in the next steps.
+// The High School Helper tab (Phase 20): the plan popup and its switch, the
+// intake, and Helper settings. The college list and the rest come in later steps.
 export default function HelperView() {
   // Off until the server says otherwise, so an offline phone just gets the beta.
   const [paywallEnabled, setPaywallEnabled] = useState(false)
   const [popupOpen, setPopupOpen] = useState(() => !hasSeenPlan())
+  // null: showing the home screen. Otherwise the intake, from step n.
+  const [intake, setIntake] = useState<{ mode: 'first' | 'edit'; step: number } | null>(null)
+  // A child's profile under 13 never opens the Helper; it is for 13 and over.
+  const child = currentChild()
+  const tooYoung = child !== undefined && isUnder13(child)
 
   useEffect(() => {
     let alive = true
@@ -40,13 +48,21 @@ export default function HelperView() {
           About the plan
         </button>
       </div>
-      {open ? (
-        <div className="rounded-2xl bg-ink/[0.03] p-4 ring-1 ring-ink/10" data-testid="helper-open">
-          <p className="text-sm font-medium">Coming together step by step</p>
-          <p className="mt-1 text-sm opacity-70">
-            This is where your college list, what to work on next, and a plan for each year of high school will live.
-          </p>
+      {tooYoung ? (
+        <div className="rounded-2xl bg-ink/[0.03] p-4 ring-1 ring-ink/10" data-testid="helper-too-young">
+          <p className="text-sm font-medium">High School Helper is for 13 and over.</p>
         </div>
+      ) : open ? (
+        intake ? (
+          <HelperIntake
+            key={`${intake.mode}-${intake.step}`}
+            mode={intake.mode}
+            startStep={intake.step}
+            onClose={() => setIntake(null)}
+          />
+        ) : (
+          <HelperHome onStart={() => setIntake({ mode: 'first', step: 0 })} onEdit={(step) => setIntake({ mode: 'edit', step })} />
+        )
       ) : (
         <div className="rounded-2xl bg-ink/[0.03] p-4 ring-1 ring-ink/10" data-testid="helper-locked">
           <p className="text-sm font-medium">The Helper is closed for now</p>
