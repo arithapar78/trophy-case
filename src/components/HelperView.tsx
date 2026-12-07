@@ -11,7 +11,7 @@ import { hasSeenPlan, helperIsOpen, markPlanSeen } from '../lib/helperPlan'
 
 // The High School Helper tab (Phase 20): the plan popup and its switch, the
 // intake, and Helper settings. The college list and the rest come in later steps.
-export default function HelperView() {
+export default function HelperView({ onOpenSettings }: { onOpenSettings: () => void }) {
   // Off until the server says otherwise, so an offline phone just gets the beta.
   const [paywallEnabled, setPaywallEnabled] = useState(false)
   const [popupOpen, setPopupOpen] = useState(() => !hasSeenPlan())
@@ -66,7 +66,7 @@ export default function HelperView() {
             onClose={() => setIntake(null)}
           />
         ) : panel === 'courses' ? (
-          <HelperCourses onClose={() => setPanel(null)} />
+          <HelperCourses onClose={() => setPanel(null)} onOpenSettings={onOpenSettings} />
         ) : panel === 'activities' ? (
           <HelperActivities onClose={() => setPanel(null)} />
         ) : panel === 'context' ? (

@@ -105,6 +105,12 @@ A phone can hold a trophy case per child. Each profile is its own database on th
 
 **Before marketing to parents of young kids:** have a lawyer confirm the permission flow meets the amended COPPA rule's verifiable parental consent requirement. A ticked box from a signed-in account may not be enough by itself.
 
+### The High School Helper (Phase 20)
+
+Everything the Helper asks (graduation year, grades, test scores, courses, AP scores, majors, preferences, the tier and kind you give each activity, the saved college list) is stored on the device in Dexie, travels only in the backup zip (format 6), and is cleared by "Delete everything". Nothing about it is stored on the server. The college data comes built into the app; the app makes no request to the College Scorecard or any data site while it runs.
+
+The one AI use built so far is **reading a transcript** (`api/read-photo.ts`, `mode: "transcript"`): the photo (shrunk to about 1024 px) or PDF the student picks is sent to Anthropic, only when they tap the button, after a plain warning. The file can show a name and grades, so the warning says so. The function asks for course names, grade year and level only, throws away anything else the model returns, and keeps nothing. The student confirms the list before anything is saved.
+
 ### The law, still
 
 Storing an email address for a user under 13 is collecting a child's personal information, which is what COPPA (the US law), the UK Age Appropriate Design Code and GDPR-K are about. The app is meant for ages 13 and up and this is a family project, not a public service. **Before it is opened to strangers or charged for, read those rules properly and get real legal advice.** Charging money raises this further: the payer would be a parent, the user a minor, and terms and a privacy policy would have to be published and accurate. Adding sync, which would put achievements themselves on a server, is a much bigger step again and has not been agreed.

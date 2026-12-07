@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import HelperTranscript from './HelperTranscript'
 import { ChoiceGroup, PrimaryButton, QuietButton, TextInput } from './HelperFields'
 import { removeCourse, saveCourse, watchCourses } from '../lib/helperCourses'
 import type { Option } from '../lib/helperOptions'
@@ -27,7 +28,7 @@ interface Form {
 const EMPTY: Form = { name: '', gradeYear: undefined, level: undefined, planned: false, apScore: undefined }
 
 // Courses by year with their level, and AP scores. One at a time, like a transcript.
-export default function HelperCourses({ onClose }: { onClose: () => void }) {
+export default function HelperCourses({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings: () => void }) {
   const [courses, setCourses] = useState<Course[]>([])
   const [form, setForm] = useState<Form>(EMPTY)
   const [editing, setEditing] = useState<string | undefined>(undefined)
@@ -61,6 +62,8 @@ export default function HelperCourses({ onClose }: { onClose: () => void }) {
         <h2 id="helper-courses-title" className="text-xl font-semibold">Courses and AP scores</h2>
         <p className="mt-1 text-sm text-ink/70">Add them one at a time, like a transcript. Include courses you plan to take.</p>
       </div>
+
+      <HelperTranscript onOpenSettings={onOpenSettings} />
 
       <div className="flex flex-col gap-3 rounded-2xl bg-ink/[0.03] p-3 ring-1 ring-ink/10">
         <TextInput id="course-name" label="Course name" placeholder="AP Biology" value={form.name} onChange={(v) => setForm({ ...form, name: v })} error={errors.name} />

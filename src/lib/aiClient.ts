@@ -14,7 +14,7 @@ import { getCategories } from './categories'
 const SEND_SIDE = 1024
 const JPEG_QUALITY = 0.8
 
-async function toBase64(blob: Blob): Promise<string> {
+export async function toBase64(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer())
   let binary = ''
   for (let i = 0; i < bytes.length; i += 0x8000) {

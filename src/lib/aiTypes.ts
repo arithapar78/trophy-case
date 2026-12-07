@@ -30,6 +30,32 @@ export type ReadPhotoResponse =
 // past this was not resized and is refused.
 export const MAX_IMAGE_BASE64_LENGTH = 1_500_000
 
+// ---- Transcript read (Phase 20) ----
+//
+// The same route as the photo read, with mode "transcript". The student's
+// transcript (a photo or a PDF) comes back as a list of courses to confirm.
+
+export const MAX_PDF_BASE64_LENGTH = 3_000_000
+
+export interface TranscriptRequest {
+  mode: 'transcript'
+  fileBase64: string
+  fileKind: 'image' | 'pdf'
+  today: string
+}
+
+// One course the AI found. The grade is empty when the transcript does not
+// say which year it was taken, so the student picks it, never the AI.
+export interface TranscriptCourseDraft {
+  name: string
+  gradeYear: number | null
+  level: string // one of the course levels (checked on arrival)
+}
+
+export type TranscriptResponse =
+  | { ok: true; courses: TranscriptCourseDraft[]; mock: boolean }
+  | { ok: false; message: string }
+
 // What the ranking and recommendation calls send: the goal plus the text
 // of every achievement. Never photos.
 export interface AchievementSummary {

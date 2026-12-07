@@ -299,7 +299,7 @@ export default function App() {
             onSaved={() => void reload()}
           />
         )}
-        {view === 'helper' && <HelperView />}
+        {view === 'helper' && <HelperView onOpenSettings={() => setSettingsOpen(true)} />}
         {view === 'me' && (
           <MeView
             rows={allRows}
