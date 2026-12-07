@@ -104,7 +104,7 @@ test('T19.13 a new save shows "Added to your résumé. View it", edits do not, a
   await expect(page.getByTestId('resume-nudge')).toHaveCount(0)
 
   // Editing does not nudge.
-  await page.getByRole('tab', { name: 'Timeline', exact: true }).click()
+  await page.getByRole('tab', { name: 'Achievements', exact: true }).click()
   await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
   const sheet = page.getByRole('dialog')
   await sheet.getByLabel('Title').fill('Science fair finals')

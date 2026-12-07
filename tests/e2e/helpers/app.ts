@@ -25,3 +25,9 @@ export async function closeHello(page: Page) {
 export function photoFile(name = 'win.png', width = 400, height = 300) {
   return { name, mimeType: 'image/png', buffer: makePng(width, height) }
 }
+
+// Ranked now lives inside the Scout tab (Phase 20): Scout, then its Ranked switch.
+export async function openRanked(page: Page) {
+  await page.getByRole('tab', { name: 'Scout', exact: true }).click()
+  await page.getByRole('group', { name: 'Scout view' }).getByRole('button', { name: 'Ranked', exact: true }).click()
+}

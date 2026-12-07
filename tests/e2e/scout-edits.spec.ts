@@ -38,14 +38,14 @@ test('Cancel changes nothing: the proposal appears, then leaves the timeline alo
   await expect(page.getByTestId('scout-changes')).toContainText('Middlesex Magic')
 
   // ...but nothing has reached the timeline yet.
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card').first()).not.toContainText('Middlesex Magic')
 
   // Turning it down changes nothing either.
   await page.getByRole('tab', { name: 'Scout' }).click()
   await page.getByTestId('changes-cancel').click()
   await expect(page.getByTestId('scout-changes')).toHaveCount(0)
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card').first()).not.toContainText('Middlesex Magic')
 })
 
@@ -64,7 +64,7 @@ test('Confirm applies the ticked changes, and Undo reverses exactly them', async
   await expect(page.getByTestId('scout-undo')).toBeVisible()
 
   // Only the ticked change landed: the organisation, not the result.
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   const card = page.getByTestId('achievement-card').first()
   await expect(card).toContainText('Middlesex Magic')
   await expect(card).not.toContainText('Regional final')
@@ -74,6 +74,6 @@ test('Confirm applies the ticked changes, and Undo reverses exactly them', async
   await page.getByTestId('scout-undo-button').click()
   await expect(page.getByTestId('scout-undo')).toHaveCount(0)
 
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card').first()).not.toContainText('Middlesex Magic')
 })

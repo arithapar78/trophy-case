@@ -3,7 +3,7 @@
 
 export const NUDGE_MS = 6000
 
-export type NudgeView = 'timeline' | 'ranked' | 'scout' | 'me'
+export type NudgeView = 'timeline' | 'scout' | 'me' | 'helper'
 
 // Shown only for a moment after a new save, and never on the Me tab (it
 // would point at the page you are already on).

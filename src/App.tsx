@@ -8,15 +8,15 @@ import PhotoPromptCard from './components/PhotoPromptCard'
 import HelloCard from './components/HelloCard'
 import PhotoViewer from './components/PhotoViewer'
 import MeView from './components/MeView'
-import RankedView from './components/RankedView'
-import ScoutView from './components/ScoutView'
+import HelperView from './components/HelperView'
+import ScoutTab from './components/ScoutTab'
 import SettingsSheet from './components/SettingsSheet'
 import TimelineFilters from './components/TimelineFilters'
 import { confirmUpgrade, refreshAccount, useAccount, takeBillingResultFromUrl, takeTokenFromUrl } from './lib/account'
 import { deleteAchievement, listAchievementsWithPhotos } from './lib/achievements'
 import { categoriesInUse, getCategories } from './lib/categories'
 import { getGoal } from './lib/goal'
-import { NUDGE_MS, nudgeVisible, shouldNudgeAfterSave } from './lib/nudge'
+import { NUDGE_MS, nudgeVisible, shouldNudgeAfterSave, type NudgeView } from './lib/nudge'
 import { askForPersistentStorage } from './lib/storage'
 import { currentChild, isUnder13, listChildren } from './lib/family'
 import { getHeadshot } from './lib/headshot'
@@ -26,6 +26,15 @@ import { getName, loadHello, markWhatsNewSeen, setName, type HelloKind } from '.
 import { STARTER_CATEGORIES, type AchievementWithPhotos } from './lib/types'
 
 const STARTER = new Set<string>(STARTER_CATEGORIES)
+
+// "Achievements" is a long word and "Me" a short one, so the four tabs do not
+// get equal widths: this keeps every label whole on a phone-width screen.
+const TAB_WIDTH: Record<NudgeView, string> = {
+  timeline: 'flex-[1.3]',
+  scout: 'flex-[0.85]',
+  me: 'flex-[0.65]',
+  helper: 'flex-[1.2]',
+}
 
 export default function App() {
   const [rows, setRows] = useState<AchievementWithPhotos[]>()
@@ -37,7 +46,7 @@ export default function App() {
   const [viewer, setViewer] = useState<{ row: AchievementWithPhotos; index: number }>()
   const [loadError, setLoadError] = useState<string>()
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [view, setView] = useState<'timeline' | 'ranked' | 'scout' | 'me'>('timeline')
+  const [view, setView] = useState<NudgeView>('timeline')
   // When a new achievement was last saved, for the one-line nudge to the résumé.
   const [nudgeAt, setNudgeAt] = useState<number>()
   const [allRows, setAllRows] = useState<AchievementWithPhotos[]>([])
@@ -250,18 +259,21 @@ export default function App() {
       {showPhotoPrompt && <PhotoPromptCard onAdded={() => answerPhotoPrompt(true)} onLater={() => answerPhotoPrompt(false)} />}
 
       <div className="mb-4 flex rounded-2xl bg-ink/5 p-1" role="tablist" aria-label="View">
-        {(['timeline', 'ranked', 'scout', 'me'] as const).map((v) => (
+        {(['timeline', 'scout', 'me', 'helper'] as const).map((v) => (
           <button
             key={v}
             type="button"
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`min-h-10 flex-1 rounded-xl text-sm font-semibold transition-colors ${
+            className={`${TAB_WIDTH[v]} flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-xl px-0.5 text-[13px] font-semibold transition-colors ${
               view === v ? 'bg-surface text-ink shadow-card' : 'text-ink/55'
             }`}
           >
-            {v === 'timeline' ? 'Timeline' : v === 'ranked' ? 'Ranked' : v === 'scout' ? 'Scout' : 'Me'}
+            {v === 'timeline' ? 'Achievements' : v === 'scout' ? 'Scout' : v === 'me' ? 'Me' : 'Helper'}
+            {v === 'helper' && (
+              <span className="rounded-full bg-accent/15 px-1 text-[9px] font-bold uppercase leading-4 text-accent-ink">Beta</span>
+            )}
           </button>
         ))}
       </div>
@@ -279,17 +291,15 @@ export default function App() {
       {/* Bottom padding keeps the camera button off the last card. */}
       <main className="mt-4 flex flex-col gap-4 pb-48">
         {loadError && <p className="text-red-600">{loadError}</p>}
-        {view === 'ranked' && (
-          <RankedView achievements={allRows.map((r) => r.achievement)} goal={goal} onOpenSettings={() => setSettingsOpen(true)} />
-        )}
         {view === 'scout' && (
-          <ScoutView
+          <ScoutTab
             achievements={allRows.map((r) => r.achievement)}
             goal={goal}
             onOpenSettings={() => setSettingsOpen(true)}
             onSaved={() => void reload()}
           />
         )}
+        {view === 'helper' && <HelperView />}
         {view === 'me' && (
           <MeView
             rows={allRows}

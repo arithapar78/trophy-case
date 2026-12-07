@@ -79,7 +79,7 @@ test('clearing the conversation empties it and leaves the achievements alone', a
   await expect(page.getByTestId('scout-mine')).toHaveCount(0)
   await expect(page.getByTestId('scout-intro')).toBeVisible()
 
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card')).toContainText('Chess club captain')
 })
 
@@ -131,14 +131,14 @@ test('a proposed achievement is not saved until Save is tapped', async ({ page }
   await expect(page.getByTestId('proposed-title')).toContainText('MOCK achievement from win.png')
 
   // Still just the one achievement: the card is an offer, not a save.
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card')).toHaveCount(1)
 
   // Turning it down leaves nothing behind.
   await page.getByRole('tab', { name: 'Scout' }).click()
   await page.getByTestId('proposed-discard').click()
   await expect(page.getByTestId('scout-proposed')).toHaveCount(0)
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card')).toHaveCount(1)
 })
 
@@ -156,7 +156,7 @@ test('saving a proposed achievement puts it on the timeline', async ({ page }) =
   await expect(page.getByTestId('scout-proposed')).toHaveCount(0)
   await expect(page.getByTestId('scout-reply').last()).toContainText('Saved')
 
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card')).toHaveCount(2)
   await expect(page.getByTestId('achievement-card').first()).toContainText('MOCK achievement from transcript.png')
 })
@@ -207,6 +207,6 @@ test('a Save offer with no known date asks for the date instead of saving a gues
   await page.getByTestId('proposed-save').click()
   await expect(page.getByTestId('scout-proposed')).toHaveCount(0)
 
-  await page.getByRole('tab', { name: 'Timeline' }).click()
+  await page.getByRole('tab', { name: 'Achievements' }).click()
   await expect(page.getByTestId('achievement-card').filter({ hasText: 'certificate.png' })).toContainText('Jun 23, 2026')
 })

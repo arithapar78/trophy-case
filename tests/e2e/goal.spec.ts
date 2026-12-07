@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { signInForTest } from './helpers/account'
-import { openFreshApp } from './helpers/app'
+import { openFreshApp, openRanked } from './helpers/app'
 
 async function addQuick(page: import('@playwright/test').Page, title: string, category: string) {
   await page.getByRole('button', { name: 'Add without a photo' }).click()
@@ -20,7 +20,7 @@ test('the Ranked view asks for a goal first, then ranks against MOCK with reason
   await addQuick(page, 'Robotics club', 'School')
   await addQuick(page, 'Debate final', 'Clubs & Leadership')
 
-  await page.getByRole('tab', { name: 'Ranked' }).click()
+  await openRanked(page)
   await expect(page.getByText('Set a goal first')).toBeVisible()
   await page.getByRole('button', { name: 'Set my goal' }).click()
 
@@ -43,7 +43,7 @@ test('the Ranked view asks for a goal first, then ranks against MOCK with reason
 
   // A new achievement shows as not ranked; nothing runs on its own.
   await addQuick(page, 'Bake sale', 'Community Service')
-  await page.getByRole('tab', { name: 'Ranked' }).click()
+  await openRanked(page)
   await expect(page.getByTestId('ranked-row')).toHaveCount(3)
   await expect(page.getByText('(1 not ranked yet)')).toBeVisible()
 
@@ -65,12 +65,12 @@ test('rankings and the goal survive a reload', async ({ page }) => {
   await page.getByLabel('Goal').fill('Engineering')
   await page.getByRole('button', { name: 'Save goal' }).click()
   await page.getByRole('button', { name: 'Done' }).click()
-  await page.getByRole('tab', { name: 'Ranked' }).click()
+  await openRanked(page)
   await page.getByRole('button', { name: 'Rank my achievements' }).click()
   await expect(page.getByTestId('ranked-row').first()).toContainText('MOCK: sample reason')
 
   await page.reload()
-  await page.getByRole('tab', { name: 'Ranked' }).click()
+  await openRanked(page)
   await expect(page.getByTestId('goal-line')).toContainText('Engineering')
   await expect(page.getByTestId('ranked-row').first()).toContainText('MOCK: sample reason')
 })

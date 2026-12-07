@@ -73,7 +73,7 @@ test('T19.11 Polish shows before and after, one line can be undone, Cancel expor
   await page.reload()
   await page.getByRole('tab', { name: 'Me', exact: true }).click()
   await expect(page.getByTestId('polish-status')).toContainText('Polished')
-  await page.getByRole('tab', { name: 'Timeline', exact: true }).click()
+  await page.getByRole('tab', { name: 'Achievements', exact: true }).click()
   await expect(page.getByText('MOCK polish')).toHaveCount(0)
 
   // Exporting again costs nothing. (Two runs were made above: 6 credits.)
@@ -128,7 +128,7 @@ test('an achievement edited after polishing is marked "changed since polish"', a
   await expect(page.getByTestId('polish-status')).toBeVisible()
   await expect(page.getByTestId('polish-changed')).toHaveCount(0)
 
-  await page.getByRole('tab', { name: 'Timeline', exact: true }).click()
+  await page.getByRole('tab', { name: 'Achievements', exact: true }).click()
   await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
   const sheet = page.getByRole('dialog')
   await sheet.getByLabel('Title').fill('Debate Nationals Finals')
