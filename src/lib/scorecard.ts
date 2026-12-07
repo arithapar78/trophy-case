@@ -176,8 +176,10 @@ export function countColleges(colleges: UsCollege[]): UsCounts {
 // refresh produces a tidy, comparable diff.
 export function buildUsColleges(csvText: string): { colleges: UsCollege[]; counts: UsCounts } {
   const rows = parseCsv(csvText)
-  const header = rows.next().value
-  if (!header) throw new Error('The file is empty.')
+  const first = rows.next()
+  // A finished generator hands back no row, which means the file had no lines.
+  if (first.done || !Array.isArray(first.value)) throw new Error('The file is empty.')
+  const header: string[] = first.value
   const index = new Map<string, number>()
   header.forEach((name, i) => index.set(name.replace(/^﻿/, ''), i))
   for (const required of ['UNITID', 'INSTNM', 'STABBR', 'CONTROL', 'PREDDEG', 'CURROPER', 'ADM_RATE']) {

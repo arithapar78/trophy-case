@@ -263,6 +263,20 @@ npm run build
 | `npm run test:watch` | Re-runs unit tests as you edit |
 | `npm run test:e2e` | Runs the Playwright browser tests |
 
+## Refreshing the college data (once a year)
+
+The US college list comes from the College Scorecard file the Department of Education publishes. The app never contacts it; the data is built into the app. To refresh it:
+
+```bash
+# 1. Download "Most recent institution-level data" (a .zip) from https://collegescorecard.ed.gov/data/ and unzip it.
+# 2. Rebuild the list. Use the "last updated" date shown on that page for --released.
+node scripts/build-us-colleges.ts path/to/Most-Recent-Cohorts-Institution.csv --released=2026-11-02
+# 3. Check nothing broke.
+npm test
+```
+
+The script prints how many schools it kept and how many have an admission rate or test scores. The GPA, UK and other-country files are written by hand, each number with its source, so they are not touched by this script.
+
 ## Folder structure
 
 ```
