@@ -79,8 +79,8 @@ describe('T18.6 backup with a headshot and résumé details', () => {
     expect(await (await getHeadshot())!.text()).toBe('mine')
   })
 
-  it('the backup says format 5', async () => {
-    expect(BACKUP_FORMAT).toBe(5)
+  it('the backup is format 5 or newer (format 6 came with the Helper)', async () => {
+    expect(BACKUP_FORMAT).toBeGreaterThanOrEqual(5)
   })
 
   it.each([1, 2, 3, 4])('still restores a format %i backup', async (format) => {

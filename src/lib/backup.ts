@@ -12,6 +12,8 @@ import { FALLBACK_CATEGORY, MAX_CATEGORY_LENGTH, type Achievement, type Photo, t
 import { getHeadshot } from './headshot'
 import { cleanResumeDetails } from './validation'
 import { cleanSavedPolish } from './resumePolish'
+import { cleanActivityTags, cleanCourses, validateHelperProfile } from './validation'
+import type { SavedCollege } from './helperTypes'
 import { getGoal, getRecommendations, setGoal, setRecommendations } from './goal'
 
 export const BACKUP_APP = 'trophy-case'
@@ -21,7 +23,9 @@ export const BACKUP_APP = 'trophy-case'
 // Format 4 (Phase 18) adds the headshot (headshot.jpg) and résumé details.
 // Format 5 (Phase 19) adds the accepted résumé polish, because the user made
 // line-by-line choices on the review screen and should not lose them.
-export const BACKUP_FORMAT = 5
+// Format 6 (Phase 20) adds the High School Helper: intake answers, courses,
+// activity tags and the saved college list.
+export const BACKUP_FORMAT = 6
 
 interface PhotoEntry {
   id: string
@@ -49,6 +53,11 @@ interface Manifest {
   resumeDetails?: unknown
   // Added in format 5.
   resumePolish?: unknown
+  // Added in format 6.
+  helperProfile?: unknown
+  helperCourses?: unknown
+  helperActivityTags?: unknown
+  helperSavedColleges?: unknown
 }
 
 export interface BackupSummary {
@@ -100,6 +109,11 @@ export async function buildBackup(): Promise<Blob> {
   if (details) manifest.resumeDetails = details.value
   const polish = await db.settings.get('resumePolish')
   if (polish) manifest.resumePolish = polish.value
+  const helper = await db.settings.get('helperProfile')
+  if (helper) manifest.helperProfile = helper.value
+  manifest.helperCourses = await db.courses.toArray()
+  manifest.helperActivityTags = await db.activityTags.toArray()
+  manifest.helperSavedColleges = await db.savedColleges.toArray()
   files['manifest.json'] = new TextEncoder().encode(JSON.stringify(manifest, null, 2))
 
   // Photos are already compressed JPEGs, so store them as-is (level 0).
@@ -179,7 +193,12 @@ export async function restoreBackup(file: Blob): Promise<BackupSummary> {
     (r) => knownIds.has(r.achievementId) && typeof r.rank === 'number' && typeof r.reason === 'string',
   )
 
-  await db.transaction('rw', db.achievements, db.photos, db.rankings, db.settings, async () => {
+  const helperProfile = manifest.helperProfile === undefined ? undefined : validateHelperProfile(manifest.helperProfile).value
+  const helperCourses = cleanCourses(manifest.helperCourses)
+  const helperTags = cleanActivityTags(manifest.helperActivityTags, new Set([...knownIds, ...(await db.achievements.toCollection().primaryKeys())]))
+  const helperSaved = cleanSavedColleges(manifest.helperSavedColleges)
+
+  await db.transaction('rw', [db.achievements, db.photos, db.rankings, db.settings, db.courses, db.activityTags, db.savedColleges], async () => {
     // Add the backup's own categories (and any an achievement uses) to this
     // device. If one cannot be added, because it breaks the rules or the
     // limit is reached, its achievements land in Other rather than being lost.
@@ -200,6 +219,11 @@ export async function restoreBackup(file: Blob): Promise<BackupSummary> {
     }
     const polish = cleanSavedPolish(manifest.resumePolish)
     if (polish) await db.settings.put({ key: 'resumePolish', value: polish })
+    // A backup with no Helper answers leaves the ones already here alone.
+    if (helperProfile && Object.keys(helperProfile).length > 0) await db.settings.put({ key: 'helperProfile', value: helperProfile })
+    await db.courses.bulkPut(helperCourses)
+    await db.activityTags.bulkPut(helperTags)
+    await db.savedColleges.bulkPut(helperSaved)
     if (manifest.resumeDetails) {
       await db.settings.put({ key: 'resumeDetails', value: cleanResumeDetails(manifest.resumeDetails) })
     }
@@ -209,10 +233,21 @@ export async function restoreBackup(file: Blob): Promise<BackupSummary> {
 }
 
 export async function deleteEverything(): Promise<void> {
-  await db.transaction('rw', db.achievements, db.photos, db.rankings, db.settings, async () => {
+  await db.transaction('rw', [db.achievements, db.photos, db.rankings, db.settings, db.courses, db.activityTags, db.savedColleges], async () => {
+    await db.courses.clear()
+    await db.activityTags.clear()
+    await db.savedColleges.clear()
     await db.photos.clear()
     await db.achievements.clear()
     await db.rankings.clear()
     await db.settings.clear()
   })
+}
+
+// A saved college is only an id and the time it was added; anything else is dropped.
+function cleanSavedColleges(raw: unknown): SavedCollege[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((x): x is SavedCollege => typeof x === 'object' && x !== null && typeof (x as SavedCollege).id === 'string' && (x as SavedCollege).id.length > 0 && typeof (x as SavedCollege).addedAt === 'number')
+    .map((x) => ({ id: x.id, addedAt: x.addedAt }))
 }

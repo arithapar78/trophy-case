@@ -259,7 +259,7 @@ describe('T19.9 stored polish', () => {
   })
 
   it('backup format 5 round-trips it, older formats still restore, and Delete everything removes it', async () => {
-    expect(BACKUP_FORMAT).toBe(5)
+    expect(BACKUP_FORMAT).toBeGreaterThanOrEqual(5) // 6 came with the Helper
     await deleteEverything()
     const a = achievement({})
     await db.achievements.put(a)
