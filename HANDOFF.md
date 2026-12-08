@@ -58,7 +58,7 @@ Trophy Case is a phone-first web app. A student (13 to 18) or a parent photograp
 | 11. Scout suggests edits, confirm before anything changes, Undo | Built and tested, **committed locally, not pushed, not phone-checked** | `3ad166c` |
 | 12. Hello card: welcome with optional name, what's new after an update, reopen from Settings | Built and tested, **not pushed, not phone-checked** | `d93245f`, `4d19195` |
 | 18. Headshot, résumé details, résumé PDF (2 pages max) | Built and tested, **committed locally, not pushed, not phone-checked** | see Phase 18 below |
-| 20. High School Helper (beta): steps (a) tabs, (b) plan popup, (c) college data, (d) intake done; (e) chances and college list built and phone-checked; (f) tips, timeline, tests facts, study plan, AP planning, essay help, AI list explanation, old-data banner built | Step (f) built and tested, **not yet pushed or phone-checked** | see Phase 20 below |
+| 20. High School Helper (beta): steps (a) tabs, (b) plan popup, (c) college data, (d) intake done; Phase 20 built through step (f): see the Phase 20 section for what it does and what is left | Done, pushed and phone-checked | see Phase 20 below |
 | Later. Store wrappers: Amazon Appstore, Apple App Store | Planned | |
 
 Every phase gets a numbered section in REQUIREMENTS.md before the code (Phases 0 to 5 are there). Checkboxes are for Ari to tick on the phone.
@@ -336,9 +336,21 @@ Requirements: REQUIREMENTS.md Phase 20 (approved, amended 2026-12-07). Research:
 - **(c) College data.** `src/data/colleges/`: `us.json` (1,935 schools from the Scorecard file released 2026-11-02; 1,579 have an admission rate, 927 SAT, 895 ACT, 356 have neither), `us-gpa.json` (18 schools, item C12, each with file URL, page, exact line; only GPAs above 4.0 are marked `weighted`, the rest `not-stated`), `uk.json` (28; Royal Holloway is policy only), `world-links.json` (54, 12 countries). Refresh steps are in the README. Loaded only by `import()` when the Helper opens (tested).
 - **(d) Intake.** Eight screens (Part 1) with Back, Continue, Skip, progress bar; Helper settings to edit any screen; Part 2: courses with AP scores, activities taken from saved achievements with a tier and kind tag, optional "state you live in"; transcript read by AI (`api/read-photo.ts`, `mode: "transcript"`, MOCK without a key). Under-13 profiles see "for 13 and over". All of it is in Dexie (database version 5), in the backup (format 6) and cleared by Delete everything. One set of rules in `validation.ts`.
 
-### Not built yet
-- (e) `src/lib/chances.ts` (the formula, 40.1 to 40.6, with the possibly-weighted GPA rule and test T20.11b), the college list and browser, the AI explanation (`api/summary.ts` `mode: "helper"`).
-- (f) What to improve next, timeline by grade, SAT/ACT/AP facts file, study plan, AP planning, essay mode (`api/scout.ts` `mode: "essay"`).
+### What the Helper does now (all built, phone-checked by Ari)
+A fourth tab. The student answers a short intake (everything stays on the phone), then gets: a **college list** (Reach / Target / Safety as ranges, each card showing what the estimate used and where each number came from, plus a search box and a saved list; UK schools show entry grades with meets / close / below; other countries show a link card), an optional **AI explanation** of the list (checked: no percentages, no changed tiers, no extra schools), **What to do next** (three moves by code) and a **timeline by grade**, **Tests and study plan** (SAT, ACT, AP facts with sources; study plan by weeks left), **AP planning**, **Essay help** (feedback only, no score, no rewrite), courses with AP scores, activities from saved achievements, and a transcript read by AI. A banner shows when the college data is over two years old.
+
+### What is left
+- **41.1:** the optional AI step that chooses and words the three "improve" moves (the three moves are by code today).
+- **41.5:** the optional AI note on how many APs are reasonable.
+- **40.11:** browser filters for state as its own box, setting, admission-rate band and net price.
+- **Summer programs:** the app records none, so "no summer program" is not one of the improve moves. Needs a place to record them first.
+- **Aplivio screenshots:** only the 13 onboarding screenshots were studied (`docs/aplivio-research.md`). Ari still has other Aplivio screens to add; compare them with the list above.
+- Unchanged from earlier: the paywall is off (`HSH_PAYWALL_ENABLED`), no payment is taken, and the chance formula is hand-built and not checked against real results (the app says so). Mentor review is "coming soon".
+
+### Refreshing each year
+- **College data (each autumn, when the Scorecard page shows a new release):** follow "Refreshing the college data" in README.md (download the zip, run `node scripts/build-us-colleges.ts <csv> --released=<date>`, run `npm test`). The app's old-data banner appears two years after the release date. The GPA, UK and world-link files are hand-written: re-read each source page, update the number and its `checkedOn` date, and re-run `npm test` (`tests/unit/collegeData.test.ts` checks every record has a source).
+- **GPA data:** each school publishes a new Common Data Set around the start of the school year. Update `us-gpa.json` with the new page and the exact line read; keep a record `weighted` only if above 4.0.
+- **Test dates (before each school year, and always after 30 June 2027 when the app shows a refresh notice):** edit `src/data/helper/test-facts.json`. Re-read the official SAT dates page (satsuite.collegeboard.org), the ACT test-dates page (act.org) and the AP exam-dates page (apstudents.collegeboard.org). For each line update the date, `year` and `checkedOn`. Change `FACTS_GOOD_UNTIL` in `src/lib/testFacts.ts` to the end of the new school year. Also re-check the SAT/ACT/AP facts lines, and leave out anything you cannot confirm on an official page. Run `npm test`.
 
 ### Things to know
 - Not in the data: Northeastern (its 4.22 could not be found in its own files). Harvard (4.22) and Boston University (3.86) use 2025-26 files; Johns Hopkins stays on 2024-25 (its 2025-26 file was blocked).
@@ -350,7 +362,7 @@ Requirements: REQUIREMENTS.md Phase 20 (approved, amended 2026-12-07). Research:
 - Vercel is still at **11 functions** (limit 12). The Node ESM check on `api/read-photo.ts` passed.
 - One e2e test (T19.13) is flaky under load and passes on its own.
 
-### Ari to check on the phone
+### Phone check (done for steps a to f; the full list is in REQUIREMENTS.md)
 Open Helper: popup once; Get started; each screen is easy with a thumb, Skip works, a wrong SAT score shows a message; Finish; reload and answers are still there; edit one from Helper settings; Courses (add AP with a score, edit, remove); Activities (pick a tier, then check the achievement is unchanged); sign in and read a transcript photo (MOCK until the key is set); Delete everything empties the Helper.
 
 ### Step (e): chances and college list (2026-12-07)

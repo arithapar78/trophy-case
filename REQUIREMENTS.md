@@ -929,6 +929,265 @@ Asked for by Ari on 2026-12-06. **Status: written and approved; amended 2026-12-
 - [x] T20.21 E2E: Essay help in MOCK returns labelled sample feedback with no score; signed out asks to sign in and makes no AI request.
 - [ ] T20.22 E2E: a profile for a child under 13 sees "High School Helper is for 13 and over".
 
+### Phone checks for Ari
+
+Open the live site on the iPhone and tick each box when it works.
+
+- [ ] Four tabs fit on the screen and none is cut off; Helper shows the Beta badge.
+- [ ] Ranked is inside Scout (Chat / Ranked), and your Scout chat is still there after switching.
+- [ ] The plan popup shows once, reads right, says free while in beta, and does not charge. "About the plan" opens it again.
+- [ ] The intake feels short on a thumb: Back, Continue and Skip all work, and a wrong SAT score shows a message.
+- [ ] Reload: your answers are still there. Edit one from Helper settings and the change shows.
+- [ ] Courses: add an AP course with a score, edit it, remove it.
+- [ ] Activities: your saved achievements appear, a tier change is kept, and the achievement itself is unchanged.
+- [ ] A transcript photo is read and shown for you to confirm; nothing is saved until you tap Save.
+- [ ] My college list: with no score it asks for one; with scores it shows Reach, Target and Safety as ranges (never a precise number) and the "estimate, not a prediction" note.
+- [ ] A school card shows what the estimate used and where each number came from, and says so when there is no GPA data.
+- [ ] Search finds a school fast, Add to my list works, and it is still saved after closing the app.
+- [ ] With United Kingdom as a preferred country you see entry grades and meets / close / below, and no percentage; other countries show link cards only.
+- [ ] Explain my list: signed out it shows plain sentences and sends nothing; signed in it shows a clearly labelled result.
+- [ ] What to do next shows at most three moves; the year-by-year timeline changes with each grade button.
+- [ ] Tests and study plan: every fact has a working source link, past dates are gone, and picking a date gives a plan that changes when you pick another.
+- [ ] AP planning lists APs for your major and counts your courses.
+- [ ] Essay help: signed out it asks you to sign in; signed in it gives feedback with no score and no rewrite.
+- [ ] Delete everything empties the Helper, the saved list and the answers.
+
+### Questions for Ari before coding
+
+1. **Phase number.** Answered: 18.
+2. **Résumé details in the backup.** Answered: yes.
+3. **Page limit.** Answered: capped at 2 pages, see 32.9.
+4. **Font.** Answered: Helvetica regular and bold.
+
+---
+
+## Phase 19: Résumé polish, easier to find, and a profile photo prompt
+
+Asked for by Ari on 2026-12-06 after exporting a real résumé. Approved by Ari on 2026-12-06 with the answers at the bottom (four tabs, the new Me order, 3 credits once per run, polished text in backups, existing users asked once).
+
+What was wrong with the real résumé, and where each problem is fixed: coaching summary used as the résumé summary (33.1); photo-reading notes in entries (33.3); the same achievement twice, near-identical entries (33.4); typos, first person, wrong names (33.5, 33.6); lines cut with "..." (33.7); debate awards under Additional Activities (33.8); primary and middle school items (33.9); no contact line (33.10).
+
+### Feature 33: A résumé that reads like a résumé
+
+> **As a student, I want** my résumé to read cleanly, with no mistakes and no leftovers from the app, **so that** I can send it as it is.
+
+**Always (no AI, works signed out):**
+- [ ] 33.1 The résumé never uses the Me tab's coaching summary. That text ("You're someone who...") is removed from the résumé (this replaces 32.4). The résumé has a Summary only if the user has polished with AI (33.11).
+- [ ] 33.3 Photo-reading leftovers never reach the résumé: any sentence in a note that talks about the photo itself ("The photo shows...", "The image...", "no certificate visible", "can't see...", "appears to be...") is dropped from the résumé. The achievement itself is not changed.
+- [ ] 33.4 Duplicates are merged: two achievements with the same title (ignoring capitals, spacing, punctuation and a trailing year) and the same month are one entry, keeping the longest note and result; with different dates, the entry uses the newest date. A merged entry appears in one section only.
+- [ ] 33.7 No line ends in "...". A note too long for two lines is cut back to its last whole sentence that fits; if not even one sentence fits, the note is left out. Titles wrap onto two lines; a title too long for two lines is cut at a word and nothing else is added.
+- [ ] 33.8 An achievement in Other (or a custom category) whose title or result clearly says award, medal, trophy, champion, finalist, winner, or 1st/2nd/3rd place goes under Honors & Awards. Otherwise sections follow 32.5.
+- [ ] 33.9 **Before high school:** with a graduation year in Résumé details, achievements dated before 1 August of (graduation year minus 4) are left out by default, and an **Include before high school** tick brings them back. The tick only shows when it would change something, with the count ("4 earlier items left out"). With no graduation year, nothing is left out and nothing is guessed.
+- [ ] 33.10 If Résumé details are empty (no name, email or phone), tapping Export résumé shows a short prompt: "Your résumé has no name or contact details yet." with **Fill in details** (opens the block) and **Export anyway**. Not a block, and shown again each time.
+
+**Polish with AI (needs a sign-in):**
+- [ ] 33.11 **Polish with AI** sends the words of the achievements (title, date, category, organisation, role, result, note), the goal if any, and the name from Résumé details to `api/summary.ts` (the existing route, a new `mode: "resume"`; still 11 functions; costs the same 3 credits as the Me summary). Never photos, never the headshot, never email or phone.
+- [ ] 33.12 It returns: a **résumé summary** (2 to 3 lines, no "I", "my", "you", no weaknesses or advice, résumé tone); for each entry a short **résumé line** (starts with an action verb, no first person, fixed spelling and grammar), its **section** (from the fixed list in 32.5, or the user's own category name), and **merge groups** for near-duplicates ("Scratch Summer Program" twice; "TYE" and "TiE" boot camp).
+- [ ] 33.13 It never invents. Every number and year in a polished line must appear in that entry's own text or date, and every capitalised word must be in the entry's text or be within two letters of one (so "Thaper" can become "Thapar" and "TYE" can become "TiE", but a new school or place is refused). A line that fails, is in the first person, is over its length limit, or points at a number that does not exist is **dropped and the original entry is used**. The summary is held to the same checks. A whole answer that is muddled is refused and nothing changes.
+- [ ] 33.14 The name on the résumé is always the one in Résumé details (or the hello-card name if blank). The AI is told to write no names in lines, and a line containing a different first name is dropped.
+- [ ] 33.15 **Review before anything is used:** a screen listing each entry as Before and After, plus the summary. **Use all** accepts everything; **Use original** on any single line undoes just that line; **Cancel** throws it all away. Nothing is saved or exported until **Use these and export** is tapped.
+- [ ] 33.16 Accepted text is kept on the device as résumé-only text (settings key `resumePolish`). It never changes or replaces the achievement. If an achievement is edited after polishing, that line is marked **changed since polish** and the résumé uses the original words for it until it is polished again. The polished text **is in the backup** (**backup format 5**; formats 1 to 4 still restore) because the user made line-by-line choices on the review screen. "Delete everything" removes it.
+- [ ] 33.18 **Credits:** one Polish run costs 3 credits, charged once, only when the AI answers. Undoing a line, reopening the review screen, cancelling, and exporting again cost nothing.
+- [ ] 33.17 Signed out: Export résumé works as in 33.1 to 33.10, and next to the Polish button it says "Sign in to polish with AI". Under 13 and out of credits behave exactly as for other AI features. MOCK mode with no key gives clearly labelled sample polish so tests never touch the real AI.
+
+### Feature 34: The résumé is easy to find
+
+> **As a student, I want** to see my résumé and what is missing the moment I open Me **so that** I do not have to hunt.
+
+- [ ] 34.1 A **Your résumé** card at the very top of the Me tab: headshot (with Add / Change / Remove), name, and big **Export résumé** and **Polish with AI** buttons. "Include photo", "Best matches for my goal first", "Include before high school", the "didn't fit on 2 pages" note, and Résumé details sit in this card. Everything else on Me comes after it.
+- [ ] 34.2 A **Profile checklist** on that card: Add a photo; Fill in résumé details; Save 5 or more achievements; Set a goal; Export your first résumé. Each line is a button that goes straight to where it is done (the photo picker; the details block, opened; the Timeline tab with the add sheet; Settings at the goal; the Export button). It shows "3 of 5 done" and disappears when all five are done. Done is worked out from what is saved, plus a remembered "exported once". No streaks, no countdowns.
+- [ ] 34.3 After a **new** achievement is saved (not an edit), a one-line bar appears at the bottom of the screen, above the camera button: "Added to your résumé. View it". Tapping View it opens Me. It fades by itself after 6 seconds, never covers the buttons, never blocks, and is not shown while on the Me tab.
+- [ ] 34.4 The what's-new card announces the résumé once (new id in `WHATS_NEW`): headshot, résumé export, polish with AI.
+- [ ] 34.5 **The tabs stay Timeline, Ranked, Scout, Me, in that order**, unless Ari decides otherwise after the proposal. Only the order of things inside Me changes: Your résumé, then Who you are (the profile card), then Everything you've done.
+
+### Feature 35: A friendly question about a profile photo
+
+> **As a new user, I want** to be asked once, kindly, whether to add a photo **so that** my profile feels like mine, and to be left alone if I say no.
+
+- [x] 35.1 Right after the first successful sign-in, if there is no headshot, a card says "Add a profile photo?" with **Add photo** and **Maybe later**. It sits at the top of the screen and does not block anything.
+- [x] 35.2 Add photo opens the same picker as the Me tab and saves the same way. Maybe later hides the card.
+- [x] 35.3 After Maybe later, it is asked **one more time**, once 3 more achievements have been saved since. After that it is never asked again, whatever the answer. A photo added by any route ends the asking.
+- [x] 35.4 Never shown before sign-in, while the age question is on screen, or in a profile for a child under 13.
+- [x] 35.5 What was asked and answered is kept on the device only (localStorage `trophy-case.photo-prompt`). People already signed in when this update arrives are asked once, at their next open, if they have no photo. That counts as the first of the two asks.
+
+### Phase 19 tests
+
+- [ ] T19.1 Unit: photo-note sentences are dropped, normal notes are kept; the coaching summary never reaches the résumé model.
+- [ ] T19.2 Unit: duplicate merge (same title and month; case, spacing and punctuation ignored; different months kept apart; one section only).
+- [ ] T19.3 Unit: "..." never appears; sentence-boundary shortening; a note with no short enough sentence is left out.
+- [ ] T19.4 Unit: Other-category awards go to Honors & Awards; ordinary Other stays in Additional Activities.
+- [ ] T19.5 Unit: before-high-school filter (cut-off on 1 August; missing grad year keeps everything; toggle count).
+- [ ] T19.6 Unit: polish parsing: good answer accepted; muddled refused; section not on the list falls back; merge group pointing at a missing number ignored; first-person and "you" lines dropped; over-length dropped.
+- [ ] T19.7 Unit: invented facts rejected: a year or number not in the entry, a new school or place name, a different first name; a typo fix ("Thaper" to "Thapar") accepted.
+- [ ] T19.8 Unit: the route: sign-in needed; request with photos or extra fields refused or ignored; MOCK labelled; credits charged as a summary; the request holds no email, phone or headshot.
+- [ ] T19.9 Unit: stored polish is used only while the achievement is unchanged since (a changed one is reported and uses the original); backup format 5 round-trips it, formats 1 to 4 still restore; deleting everything removes it.
+- [x] T19.10 Unit: photo prompt rules (first ask, maybe later, second ask after exactly 3 more saved, never again; blocked before sign-in, during the age check, under 13, with a headshot) and the nudge timing (shown on new saves only, hides after 6 seconds, not on Me).
+- [ ] T19.11 E2E: Polish with AI in MOCK shows the review screen with before and after; Use original on one line undoes just it; Cancel exports nothing; confirming exports and stores; the achievement itself is unchanged.
+- [ ] T19.12 E2E: Your résumé card is first on Me; the checklist counts, each line goes to the right place, and it disappears at 5 of 5.
+- [ ] T19.13 E2E: the "View it" bar appears after a new save, opens Me, and is not shown after an edit.
+- [x] T19.14 E2E: the photo prompt shows once after sign-in, once more after 3 more saves, then never; not signed out; not during the age check.
+- [ ] T19.15 E2E: empty details prompt before export; Export anyway works; signed out shows "Sign in to polish with AI" and export still works.
+- [x] T19.16 Node ESM check for everything under `src/lib` the server imports (`aiTypes.ts`, `validation.ts` and anything new the polish checks live in).
+
+### Open questions for Ari
+
+All answered by Ari: four tabs and the new Me order; 3 credits once per run (33.18); existing signed-in users asked once, counting toward the limit of two (35.5); polished text in backups with the format bumped (33.16).
+
+---
+
+## Phase 20: High School Helper (beta)
+
+Asked for by Ari on 2026-12-06. **Status: written and approved; amended 2026-12-07 for the GPA, UK and Royal Holloway decisions below, waiting for Ari's OK on the amendments. Code so far: the Scorecard reader and script, and the four data files in `src/data/colleges/` with their tests. Nothing else is built.** Research behind it is in [docs/aplivio-research.md](docs/aplivio-research.md) and [docs/college-data-sources.md](docs/college-data-sources.md).
+
+### Decisions already made by Ari (2026-12-06)
+
+1. **Scope of data:** the US first (every four-year college Scorecard has admissions data for). Then the **UK with hand-checked entry requirements for about 40 schools**. Every other country gets the university's **name and a link to its own admissions page** until a source is confirmed. No numbers for those countries.
+2. **US data comes from the Scorecard bulk file, not the API.** A refresh script stays in the repo.
+3. **GPA:** the 50-school target was cut to **18 schools** whose own Common Data Set states an average GPA (decision of 2026-12-07: stop at about 20). Each has the school's file URL, year, page and exact line. Empty for every other school. Northeastern's 4.22 could not be found in its 2022-23, 2023-24 or 2024-25 files, so it is **not** included.
+4. **The $20 plan** is the plan with review by high schoolers and high school mentors ("STEAM buddies") matched to the student's interests. **None of the human review exists yet.** The popup lists High School Helper and the AI features as included and shows mentor review as **"coming soon"**, with no date and no promise.
+5. **SAT, ACT and AP:** the app states **only what was confirmed on an official page**. Anything unconfirmed is left out of the app.
+6. **Billing stays switched off.** No host change. No Stripe work in this phase.
+
+### What this phase does not do
+
+- It does not build human review, mentors or matching.
+- It does not charge anyone or touch Stripe.
+- It does not add a server database, a new `api/` file, or a new library. Vercel stays at **11 functions** (limit 12); all new AI work folds into `api/summary.ts`, `api/scout.ts` and `api/read-photo.ts`.
+- It does not estimate admission chances outside the US (see 40.8).
+- No scholarships, no per-school application deadlines (no verified source), no essay scores.
+
+### Feature 36: Four tabs, with Ranked inside Scout
+
+> **As a student, I want** a simpler bottom line of tabs **so that** I can find the Helper without hunting.
+
+- [ ] 36.1 The tab bar has exactly four tabs: **Achievements**, **Scout**, **Me**, **Helper** (with a small "Beta" badge). The order is that order.
+- [ ] 36.2 The first tab is today's Timeline, unchanged except its name. (Tab id stays `timeline` in code.)
+- [ ] 36.3 Scout opens with a two-way switch at the top: **Chat** and **Ranked**. Chat is exactly today's Scout. Ranked is exactly today's Ranked view. Neither loses anything: the saved conversation, the goal, rankings, the "not ranked yet" note and the sign-in boxes all work as before. Switching between them keeps the conversation and any unsent text.
+- [ ] 36.4 The four tab names fit on an iPhone 14 width without wrapping or cutting off. The tab reads **Helper**; the screen's own heading reads **High School Helper (beta)**. (See question 1.)
+- [ ] 36.5 Every e2e test that clicked the old Ranked tab now goes Scout, then Ranked. Every test that clicked the Timeline tab clicks Achievements. No test is deleted, skipped or weakened.
+
+### Feature 37: The plan popup (no payment)
+
+> **As a student, I want** to see what the Helper is and what it will cost later **so that** nothing surprises me or my parents.
+
+- [ ] 37.1 The first time the Helper tab is opened on a device, a popup shows: the name, the price (**$20/month**), what is **included** (High School Helper: college list with Reach / Target / Safety ranges, what to improve next, timeline by grade, test information, AP planning, essay help; and the AI features: Scout, Ranked, the Me summary, résumé polish), and **"Coming soon"** for review by high schoolers and mentors matched to your interests. "Coming soon" is clearly styled as not yet available, with no date.
+- [ ] 37.2 A line says plainly: **"Free while Helper is in beta. You won't be charged."** No card field, no Stripe call, no network request is made by the popup.
+- [ ] 37.3 The button reads **"Try it free during beta"** and lets the user straight in. A close button (the existing `CloseButton`) does the same as the button. The popup can be reopened from Helper settings ("About the plan").
+- [ ] 37.4 The switch is `HSH_PAYWALL_ENABLED` (server environment), read through `api/config.ts` like `ENABLE_PRO`. **Off by default.** Off: 37.1 to 37.3 as written. On: the popup stays, the button reads **Subscribe** and is disabled with "Billing isn't set up yet", and the Helper stays closed until a later phase wires the $20 price. (See question 2.) Nothing else about the Helper depends on the flag.
+- [ ] 37.5 Listing the AI features as "included" changes nothing today: they stay free for everyone. A note for Ari: this wording implies they may become plan-only later. Not a code change.
+
+### Feature 38: The college database
+
+> **As a student, I want** real numbers for real colleges, with where they came from **so that** I can trust them.
+
+**Where it comes from, and the rule for gaps**
+- [ ] 38.1 **US:** every operating school whose main award is the bachelor's degree in the Scorecard bulk file (`PREDDEG` = 3, `CURROPER` = 1; 1,935 in the 2026-11-02 file). Per school: id, name, city, state, website, public/private/for-profit, undergraduates, admission rate, SAT 25th/75th (reading-writing and math), ACT composite 25th/75th, in-state and out-of-state tuition, average net price, graduation rate, retention rate, setting, and the net price calculator link. Column names are the real ones listed in docs/college-data-sources.md.
+- [ ] 38.2 **Never invent or fill a gap.** A value that is `NULL`, `PS` or `NA` in the file becomes **empty** (not zero). The app shows "Not published" (or leaves the line out) for an empty value. Nothing is averaged, guessed or copied from another year.
+- [ ] 38.3 **Source for every number.** Bulk-file values share one `sources` record for the whole file (name, year, URL, date downloaded) shown on every school page ("Source: College Scorecard, data year, link"). Hand-entered values (GPA and the UK) carry **their own** source, year and URL on each record. (This is how I read "every number gets a source": at the level the number comes from. See question 3.)
+- [x] 38.4 **GPA for 18 US schools** from each school's own published Common Data Set, item **C12**: average GPA of enrolled first-years, the year, the document URL, the school's own page that lists it (UC Davis has none: that page could not be loaded), the page number, the exact line it was read from, and the date checked, in `us-gpa.json`. The document **does not say whether the GPA is weighted**. A record is marked `weighted` only when its number is above 4.0 (Georgia Tech, UNC, Harvard, UC Davis); every other record is `not-stated` and is treated as **possibly weighted** (40.3). UC Davis is the 2023-24 file and the app **shows the year** next to every GPA. Harvard, Johns Hopkins and Boston University also list a newer 2025-26 file that has not been read; their 2024-25 figures are used. Every other school has no GPA, and the app says "GPA data isn't available for this school."
+- [ ] 38.5 **UK:** about 40 universities (28 so far), each with the entry requirement the university itself publishes for its undergraduate courses, stated as a **typical offer or range** (A-level grades, IB points) with the source URL, year, and the date I checked. If a university publishes no single clear requirement, the record says "varies by course" and links to its course search. **Royal Holloway is a "policy only, check their page" card** that links to its main undergraduate admissions page and shows no grades and no course link. Oxford and Cambridge acceptance statistics are included **only** if their reuse terms are confirmed; otherwise a link only. No numbers copied from UCAS "entry requirements" pages (UCAS forbids building a database from its site).
+- [ ] 38.6 **Everywhere else:** a record is only name, country, and a link to the university's own admissions page, **each link opened and checked by me**. About 5 to 10 well-known universities per country for: Canada, India, Australia, Singapore, Hong Kong, Ireland, the Netherlands, Germany, Switzerland, Japan, South Korea, UAE. The UI says "Trophy Case has no admissions numbers for this country yet. Open the university's own page." No chance estimate for these.
+- [ ] 38.7 No rankings are stored or copied (US News, Niche, QS, THE). At most a plain link.
+- [ ] 38.8 Stored as JSON files in `src/data/colleges/` (`us.json`, `us-gpa.json`, `uk.json`, `world-links.json`; all four exist). **Loaded only when the Helper opens** (a dynamic `import()`), so the main app does not get bigger. The size of each file is reported when built.
+- [ ] 38.9 **The refresh script** `scripts/build-us-colleges.ts` reads the Scorecard CSV (path as an argument), applies 38.1 and 38.2, writes `us.json`, and prints the counts: schools total, with an admission rate, with test scores, with neither. It needs no new library: it uses Node 22's built-in TypeScript stripping and a small hand-written CSV reader (unit-tested, handles quoted commas). The README gets the three commands to refresh each year (download, unzip, run).
+- [ ] 38.10 When the build is finished I report: how many schools per country, how many US schools have each field, and **what is missing**.
+
+### Feature 39: Intake, step by step
+
+> **As a student, I want** to answer a few easy questions at a time **so that** the Helper knows my situation, and to skip anything I'm not sure of.
+
+**Shape (copied from what works in Aplivio, see the research note):** one short screen per group, "Step 3 of 9" with a progress bar, big tap targets, **Back** and **Continue**, and a **Skip** on every screen. Every answer is editable later from **Helper settings**. There are two parts, so a student gets a first list in about two minutes:
+
+**Part 1: Quick start (about 8 screens, enough for a first list)**
+- [ ] 39.1 **About you:** graduation year (this decides the grade and the timeline), country, state or region, school name, school type (public, private, international, homeschool), curriculum (US, IB, A-Levels, CBSE/ICSE, other).
+- [ ] 39.2 **Grades:** the scale (4.0, 5.0, 100, percentage, IB 45, other), unweighted GPA, weighted GPA (optional), class rank if known (optional). Number boxes, not sliders (precise on a thumb). Values are range-checked for the scale chosen. Nothing is shown that the student did not enter.
+- [ ] 39.3 **Tests:** for each of SAT, ACT, PSAT: taken (with the scores) or planned (with the date) or not taking. SAT by section (Reading and Writing 200 to 800, Math 200 to 800, total 400 to 1600, checked); ACT composite and sections (1 to 36). Test-optional plan. For international students also TOEFL, IELTS, Duolingo, predicted IB, predicted A-levels. Score ranges come from the confirmed official ranges in docs/college-data-sources.md.
+- [ ] 39.4 **Interests:** up to 3 intended majors (searchable list, or "undecided"), and how sure the student is.
+- [ ] 39.5 **Preferences:** countries and regions, size, setting, budget, need for financial aid, early decision or early action interest, and "what matters most" (cost, location, campus life, major strength, size).
+- [ ] 39.6 **Where you are now:** application stage, applying this year (yes / no / not sure), top three things to get help with, biggest worry. (These are from Aplivio's screens; they cost nothing to ask and let the Helper lead with what the student cares about.)
+- [ ] 39.7 Finishing Part 1 shows the first college list (Feature 40) straight away.
+
+**Part 2: More detail (any time, to make the estimates sharper)**
+- [ ] 39.8 **Courses by year with level** (AP, IB HL/SL, Honors, dual enrollment, A-level, regular), added one at a time with the course name, grade year and level. **AP exam scores (1 to 5) and planned APs.**
+- [ ] 39.9 **Transcript upload (photo or PDF):** the AI reads it into the course list (levels and course names only; no student name, ID or address is sent or kept). The result is shown as a confirmation card exactly like Scout's Save card: each course can be unticked or edited, and **nothing is saved until the student taps Save**. The file itself is not stored. A plain warning before the first upload says what is sent. Folds into `api/read-photo.ts` as a new `mode: "transcript"`.
+- [ ] 39.10 **Activities, awards, leadership, jobs, summer programs are imported from the achievements already saved**, not retyped. The student sees their achievements as a list and adjusts a **tier** (1 national or international, 2 state or regional, 3 school or local, 4 took part) and an **impact** tag (leadership, award, long commitment, service, work, other) for each. Untagged ones are treated as tier 4. New achievements show up in the list by themselves. Tags are stored apart from the achievement and never change it.
+- [ ] 39.11 **Optional context**, clearly labelled optional with a one-line "why we ask" under each: **state you live in** (used only to show in-state tuition). First-generation, legacy and citizenship are **not asked in this phase** because nothing in this phase uses them, and we do not collect what we do not use. (See question 4.)
+- [ ] 39.12 Everything lives in Dexie on the device: the profile as one settings key `helperProfile`, and new tables for courses, activity tags and the saved college list (a Dexie version bump with an upgrade step; existing data untouched). Validation rules are in `src/lib/validation.ts` and are used by the forms and by import.
+- [ ] 39.13 The Helper needs **no sign-in to fill in the intake**. Anything that calls the AI needs a sign-in, like every other AI feature. The Helper is **not available in a profile for a child under 13**; it says "High School Helper is for 13 and over."
+
+### Feature 40: The college list and the chances
+
+> **As a student, I want** a list of schools sorted into Reach, Target and Safety, with an honest range **so that** I know where I stand and why.
+
+**The formula is plain arithmetic in `src/lib/chances.ts`, with its numbers in one table at the top of the file, and every step unit-tested. It is a hand-built estimate. It has not been checked against real admissions results, and the app says so.**
+
+- [x] 40.1 **Start from the school's admission rate** `r` (overall, from Scorecard). Work in odds: `odds = r / (1 - r)`.
+- [x] 40.2 **Test position** (US schools with SAT or ACT ranges, and a student with a score). For each section, `p = (score - 25th) / (75th - 25th)`, compared **section by section** (Reading and Writing against its range, Math against its range), then averaged. No combined total is estimated from section numbers. If the student has both SAT and ACT, the better position counts. Factor on the odds: `p` below 0 gives ×0.4; 0 to under 0.5 gives ×0.8; 0.5 to under 1 gives ×1.2; 1 or more gives ×1.6. A student with no score, or a school with no ranges, gets ×1 and the explanation says "tests not used".
+- [x] 40.3 **GPA** (only schools with a Common Data Set GPA, and a student whose unweighted GPA is on the 4.0 scale): at least 0.1 above the school's average gives ×1.3; within 0.1 gives ×1; 0.1 to 0.3 below gives ×0.7; more than 0.3 below gives ×0.4. **The school's GPA might be weighted.** The Common Data Set does not say, so a school marked `not-stated` is **not compared directly** with an unweighted student GPA: its factor is pulled halfway towards ×1 (×1.15, ×1, ×0.85, ×0.7), its range uses a wider `k` (40.5), and the card says "This school's GPA may be weighted, so the comparison is rough." A school marked `weighted` is compared only with the student's **weighted** GPA if they entered one, otherwise "GPA not compared". **No conversion is invented** between scales: any other scale, or a school with no GPA, is "GPA not compared" and the range gets wider (40.5).
+- [x] 40.4 **Rigor and activities** (only schools with an admission rate under 40%, because only they read holistically): rigor from the courses entered (none ×0.85, one to three ×1, four or more ×1.1) and activity strength from the tags (at least one tier 1 or 2 ×1.15, none ×0.9). These two are **judgment, not measured**, and the app says "small effect".
+- [x] 40.5 **Turn it into a range.** `p = odds' / (1 + odds')` with `odds'` the product. The shown range is `p ÷ k` to `p × k` on the odds scale, rounded **outward to the nearest 5%**, with `k` = 1.4 when tests and a **clearly comparable** GPA were both used, 1.7 when tests and a possibly-weighted GPA were used, 1.9 when only tests, 2.2 when neither. Never a decimal, never a single number. Shown as "about 10 to 20%". Below 5% reads "under 5%", above 95% reads "over 95%". *Built as:* when the low end rounds to 0 or the high end to 100 the label reads "under N%" or "over N%" (for example "under 10%"). Two cases the text did not cover use these `k` values, chosen by judgment: a comparable GPA alone 1.9, a possibly-weighted GPA alone 2.2.
+- [x] 40.6 **Tier:** a school admitting under 15% is **always Reach**. Otherwise the middle of the range under 25% is Reach, 25 to 65% is Target, over 65% is Safety, **but Safety needs the student's test position to be at least inside the school's range** when tests were used (otherwise Target). A student with nothing entered gets no tiers, just "Add your grades and tests to see this."
+- [x] 40.7 **Always shown** next to the list, in plain words: "This is an estimate, not a prediction. It uses each school's published numbers and a simple formula we wrote. Real decisions depend on much more." Each school's card also shows which of its inputs were used and which were not ("Used: your SAT. Not used: GPA, because we don't have this school's average").
+- [x] 40.8 **UK schools get no percentage.** They show a plain comparison, "Your predicted grades vs this university's typical offer: meets / close / below", from the entered A-level or IB predictions. Other countries show the link only (38.6).
+- [x] 40.9 **Suggested schools are chosen by code, not by the AI.** Code filters the database by the student's preferences and picks a spread of Reach, Target and Safety. The AI is only given this shortlist and asked to explain it (40.10). It cannot add, remove or move a school.
+- [x] 40.10 *(Built as `api/summary.ts` `mode: "helper"`; costs the same 3 credits as a summary. The answer is checked by `src/lib/helperExplainCheck.ts`: a school not in the list, any percentage, a different tier or a promise is dropped, and the app shows its own plain sentence for that school.)* **Plain-English explanation** (needs sign-in): the app sends the numbers it needs (scores, GPA and scale, counts of courses and activity tiers, intended majors, grad year, and for each shortlisted school its name, tier, range and which inputs were used). **Not sent:** name, school name, email, state, achievement titles or notes, photos. The answer is checked: any school not in the list, any percentage, or any tier different from the computed one is rejected and the plain computed text is shown instead. Folds into `api/summary.ts` as `mode: "helper"`.
+- [ ] 40.11 *(partly built in step (e): search by name, city or state, filter by size and public or private, Add to my list, saved list on the device. Not yet: filters for state as its own box, setting, admission-rate band and net price.)* **College browser:** search by name and filter by state, public or private, size, setting, admission-rate band and net price. Tap a school for its numbers, each with its source (38.3), the computed range (if any) and **Add to my list**. A saved list is kept on the device; removing a school asks nothing, **Delete everything** clears it.
+- [x] 40.12 *(Built: the release date and a "check the school's own site" note always show; a banner shows when the data is over two years old.)* Stale data: each school page shows the data year. If the database is more than two years old the Helper says so at the top.
+
+### Feature 41: What to improve, the timeline, tests, APs, and essays
+
+> **As a student, I want** to know what to do next **so that** I don't waste a year.
+
+- [x] 41.1 *(Built with code only: the three moves and their wording come from code, with or without a sign-in. The optional AI choosing and wording of the three was not built. "No summer program" is not a candidate because the app records no summer programs.)* **What to improve next:** exactly **three** moves. **Code works out the candidates** from the gaps in the profile (no test taken and the next confirmed test dates; few advanced courses for the stated majors; no tier 1 or 2 activity; no summer program; incomplete profile), tied to the grade and graduation year. The AI (only with a sign-in) only chooses the best three of those and words them kindly. It cannot add a move that is not in the list. Without a sign-in the same three show with plain standard wording.
+- [x] 41.2 **Timeline by grade:** what to do in 9th, 10th, 11th and 12th (tests, APs, summer, essays, applications). Written by us as plain relative advice ("spring of 11th grade"), shown for the student's own grade from the graduation year, with earlier and later grades one tap away. **No per-school deadlines are stated** (no verified source); each school page links to the school's own page for those. Dates appear only for the confirmed items in 41.3.
+- [x] 41.3 **Test information shows only what was confirmed on an official page** (in a facts file with the source URL, year, and a "checked on" date for each line). Digital SAT: two sections, Reading and Writing 64 minutes and 54 questions, Math 70 minutes and 44 questions, 2 hours 14 minutes total with a break, each section in two modules with the second easier or harder depending on the first, scored 400 to 1600, section scores 200 to 800, benchmarks 480 and 530, **test dates for 2026-27**. ACT: the Composite is the average of English, Math and Reading (Science optional and not in it since 2025), scores 1 to 36, the ACT Superscore definition, scored question counts, **test dates for 2026-27**. AP: scored 1 to 5, many colleges give credit for 3 or higher (each college decides), the **May 2027 exam windows**. **Left out of the app** because not yet confirmed: Desmos on every math question, ACT timings, SAT superscoring and Score Choice policy, AP exam formats, PSAT question counts, section-by-section strategy. Where a school's own policy matters (superscoring, test-optional) the app says "check the school's own page" and shows its link. A date in the past is hidden. After 30 June 2027 the screen says the dates need a refresh.
+- [x] 41.4 **Study plan** for a chosen test date, worked out by arithmetic from the number of weeks left (a weekly schedule with a number of practice tests and review blocks, scaled to the weeks), not from claims about the test. It says how many weeks are left and updates if the date moves. It makes no promise about score gains.
+- [x] 41.5 *(Built without the optional AI explanation.)* **AP planning:** code lists the APs for the student's intended majors from a plain mapping we write (for example, biology or engineering → Calculus, Physics, Biology, Chemistry), counts the APs entered and planned, and the AI (optional) explains how many may be reasonable given the school. It never claims a school offers a course; the student's own course list is the only source for what the school has.
+- [x] 41.6 *(Built in `api/scout.ts` `mode: "essay"`, 1 credit like a Scout message.)* **Essay help** reuses Scout's route: `api/scout.ts` gets `mode: "essay"`. The student pastes an essay or an idea and gets **written feedback only: no score, no grade, no rewrite of the whole essay**, with the instruction to leave the voice the student's own. Normal Scout credit cost and sign-in rules. Nothing is stored on the server; the pasted essay is sent only when the student taps Send.
+- [x] 41.7 *(MOCK for the explanation and essay. No new credit action: the explanation rides the 3-credit `summary` route and essay the 1-credit `scout` route. "Improve" has no AI so no credits.)* MOCK mode: with no key, every Helper AI action returns clearly labelled sample text, so tests and development never reach the real model. Credits: `helper` is added to the AI actions at 3 credits for the list explanation and 3 for the "improve" step, `transcript` at 1 like a photo, essay as a Scout message at 1. (See question 5.)
+
+### Feature 42: Privacy
+
+- [ ] 42.1 All intake answers, courses, activity tags, the saved college list, test plans and Helper settings stay on the device in Dexie. Nothing about them is stored on the server.
+- [ ] 42.2 They are in the backup zip (**backup format 6**; formats 1 to 5 still restore; a backup without them leaves the ones on the phone alone), and **Delete everything** clears all of them, in every family profile's own database.
+- [ ] 42.3 AI calls send only what the feature needs, listed per feature in 39.9, 40.10, 41.1, 41.5 and 41.6. Never photos of achievements, never email, name or school name. PRIVACY.md and `privacy.html` are updated to list exactly these, in the same words.
+- [ ] 42.4 The transcript file and the pasted essay are processed by the AI when the student taps and are not stored by the app or the function.
+- [ ] 42.5 No analytics, tracking or third-party service is added. The college data comes in our own build; the app makes no request to Scorecard or any data site at run time.
+
+### How it is built (so Ari can follow it)
+
+- **Nav:** `App.tsx` gets `'helper'` as the fourth view and drops `'ranked'`; `ScoutView` gets a small Chat / Ranked switch and renders the existing `RankedView` as it is.
+- **New files in `src/lib/`:** `colleges.ts` (load and search the JSON), `chances.ts` (the formula), `helperProfile.ts` (get and save the intake), `helperValidation` rules go into the existing `validation.ts`, `testFacts.ts` (the confirmed facts file reader), `studyPlan.ts`, `helperTimeline.ts`, `apPlanning.ts`, `helperClient.ts` (AI calls). Components stay thin: `HelperView.tsx`, `HelperIntake.tsx`, `CollegeList.tsx`, `CollegeBrowser.tsx`, `PlanPopup.tsx`, and so on.
+- **Data:** `src/data/colleges/*.json` and `src/data/testing/facts.json`, each with source, year, URL and checked date. `scripts/build-us-colleges.ts` makes `us.json`.
+- **Server:** no new file. `mode` branches in `api/summary.ts` (`helper`), `api/scout.ts` (`essay`) and `api/read-photo.ts` (`transcript`). New server-imported `src/lib` files use `.js` import extensions.
+- **Build order, one commit each, tests passing before each:** (a) navigation, (b) popup and switch, (c) college data and script, (d) intake, (e) chances and the college list, (f) tips, timeline, AP planning, essay mode. **I stop after (c)** to report how many schools per country and what is missing. After each step: `npm test`, `npm run build`, `npm run test:e2e`, the Node ESM check for anything under `api/`, `server/` or server-imported `src/lib`, and a check that `api/` is still 11 files.
+
+### Phase 20 tests
+
+- [ ] T20.1 E2E: four tabs on an iPhone 14 viewport, none cut off; Helper has the Beta badge; Scout has Chat and Ranked.
+- [ ] T20.2 E2E: every old Ranked path now works through Scout, then Ranked (goal first, ranking with MOCK reasons, "not ranked yet", survives a reload); the Scout conversation and an unsent draft survive switching to Ranked and back. The existing tests are updated, not removed.
+- [ ] T20.3 E2E: the popup shows once on first open, lists included features and "Coming soon" for mentor review, says "free while in beta", makes **no network request**, and its button or close lets the user in; "About the plan" reopens it.
+- [ ] T20.4 Unit: `HSH_PAYWALL_ENABLED` is off by default; `api/config.ts` reports it; with it on the button is disabled and the Helper stays closed.
+- [ ] T20.5 Unit: the CSV reader (quoted commas, `NULL`, `PS`, `NA` become empty, a blank number is never 0), and the build function on a small fixture file gives exact counts.
+- [ ] T20.6 Unit: the real `us.json`: every school has an id, name and state; no field holds a zero that the source left empty; counts match what the script printed; **no text value is the string "NA", "PS" or "NULL"**; the `sources` record has a URL and year.
+- [x] T20.7 Unit (`tests/unit/collegeData.test.ts`, passing): every hand-entered record (`us-gpa.json`, `uk.json`, `world-links.json`) has a source URL, a year or checked date, and a value or an explicit empty; `us-gpa.json` records carry page, exact line and year, are marked `weighted` only above 4.0, are never marked unweighted, keep UC Davis's year, and have no Northeastern; Royal Holloway is policy only with the main admissions link; every world-link URL starts with `https://`; nothing in `world-links.json` has a number.
+- [ ] T20.8 Unit: the Helper data is only loaded by dynamic import (no static import of `src/data/colleges` from the main app's files).
+- [ ] T20.9 Unit: intake validation: GPA range per scale, SAT sections 200 to 800 and total 400 to 1600, ACT 1 to 36, AP 1 to 5, graduation year range, up to 3 majors, empty is allowed everywhere, a bad value shows a message and saves nothing. The same rules run on import from a backup.
+- [ ] T20.10 Unit: grade from graduation year (a student graduating in 2028 is in 11th grade in December 2026 and moves up to 12th on 1 August 2027; the grade changes on 1 August each year; a graduation year already past, or more than 6 years away, gives "no grade" rather than a guess).
+- [x] T20.11 Unit: the formula: five hand-worked examples with exact expected ranges; a higher score never lowers the range; a school under 15% is always Reach; the range always contains the middle value; output has no decimals and is a multiple of 5; missing data widens the range and is named; a missing value is never read as zero; UK and other countries produce no percentage; the same inputs always give the same result.
+- [x] T20.11b Unit: **possibly-weighted GPA.** Same student, same school numbers: a `not-stated` school gives a **wider** range than a clearly comparable one; a student 0.3 below a `not-stated` school is pushed down less than 0.3 below a comparable one; a `weighted` school is not compared with an unweighted-only student; the card text names the reason; a school with no GPA still works from admission rate and tests.
+- [x] T20.12 Unit: the AI answer check rejects a school not in the list, a percentage, and a changed tier, and falls back to the computed text; the request body holds none of: name, school name, email, state, achievement titles or notes.
+- [ ] T20.13 *(partly: MOCK is labelled, `api/` is still 11 files and both changed routes pass the Node ESM check; there is no new credit action to test.)* Unit: credits for the new actions; sign-in required; MOCK is clearly labelled; `api/` is still 11 files; each server-imported `src/lib` file is checked as Node ESM.
+- [ ] T20.14 Unit: backup format 6 round trip for profile, courses, tags and saved list; formats 1 to 5 still restore; a backup without them keeps what is on the phone; Delete everything clears all of it.
+- [x] T20.15 Unit: the facts file: every line has a source URL, year and checked date; a past test date is hidden; after 30 June 2027 the refresh notice shows; none of the unconfirmed items in 41.3 appears anywhere in the data or the screens (a test searches for them).
+- [x] T20.16 Unit: the study plan for 4, 8 and 16 weeks and for a past date; "improve next" candidates always yield at most three and only from the code's list.
+- [ ] T20.17 E2E: intake end to end in MOCK: skip a screen, go back, finish Part 1, see the first list with ranges and the "estimate, not a prediction" note; reload and everything is still there; edit one answer from Helper settings and the list changes.
+- [ ] T20.18 E2E: transcript upload in MOCK shows the confirmation card; nothing is saved until Save; unticking a course leaves it out.
+- [ ] T20.19 E2E: achievements appear in the activity list without retyping, a tier change is kept and does not change the achievement; a newly saved achievement shows up.
+- [ ] T20.20 E2E: the college browser filters, shows sources on a school page, and Add to my list persists and is removed by Delete everything.
+- [x] T20.21 E2E: Essay help in MOCK returns labelled sample feedback with no score; signed out asks to sign in and makes no AI request.
+- [ ] T20.22 E2E: a profile for a child under 13 sees "High School Helper is for 13 and over".
+
 ### Phone checks for Ari (when built)
 
 Open the live site on the iPhone: four tabs fit; Ranked is inside Scout; the popup reads right and does not charge; the intake feels short on a thumb; a first college list appears with ranges and the estimate note; the transcript photo is read and confirmed; the college browser is fast; Delete everything empties the Helper.
