@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import CollegeCard from './CollegeCard'
 import { QuietButton } from './HelperFields'
+import { useHelperData } from './useHelperData'
 import { hasStudentNumbers, studentNumbers, ukFit, type OfferFit, type Tier } from '../lib/chances'
-import { BROWSE_LIMIT, gpaById, rate, searchColleges, suggestList, wantedCountries, worldLinksFor, type BrowseFilters } from '../lib/collegeList'
+import { AiSignInRequiredError, AiUnavailableError } from '../lib/aiClient'
+import type { HelperExplainResponse } from '../lib/aiTypes'
+import { BROWSE_LIMIT, gpaById, isOlderThan, rate, searchColleges, suggestList, wantedCountries, worldLinksFor, type BrowseFilters } from '../lib/collegeList'
+import { buildExplainRequest, computedExplanation, explainListWithAi, rangesOf } from '../lib/helperExplain'
 import { loadColleges, type CollegeData, type UkRecord } from '../lib/colleges'
-import { countActivities, watchActivities } from '../lib/helperActivities'
-import { watchCourses } from '../lib/helperCourses'
-import { watchHelperProfile } from '../lib/helperProfile'
-import { saveCollege, unsaveCollege, watchSavedColleges } from '../lib/helperSaved'
-import type { Course, HelperProfile, SavedCollege } from '../lib/helperTypes'
-import type { HelperActivity } from '../lib/helperActivities'
+import { countActivities } from '../lib/helperActivities'
+import { saveCollege, unsaveCollege } from '../lib/helperSaved'
 
 const TIER_HELP: Record<Tier, string> = {
   reach: 'Reach: a long shot, even for strong students.',
@@ -51,16 +51,14 @@ function UkCard({ record, fit }: { record: UkRecord; fit: OfferFit | undefined }
 export default function HelperColleges({ onClose }: { onClose: () => void }) {
   const [data, setData] = useState<CollegeData | undefined>(undefined)
   const [loadFailed, setLoadFailed] = useState(false)
-  const [profile, setProfile] = useState<HelperProfile | undefined>(undefined)
-  const [courses, setCourses] = useState<Course[]>([])
-  const [activities, setActivities] = useState<HelperActivity[]>([])
-  const [saved, setSaved] = useState<SavedCollege[]>([])
+  const { profile, courses, activities, saved } = useHelperData()
   const [filters, setFilters] = useState<BrowseFilters>({ query: '', state: '', size: '', control: '' })
+  const [explain, setExplain] = useState<{ overview: string; byNumber: Map<number, string>; mock: boolean } | undefined>(undefined)
+  const [explainBusy, setExplainBusy] = useState(false)
+  const [explainNote, setExplainNote] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     loadColleges().then(setData, () => setLoadFailed(true))
-    const stops = [watchHelperProfile(setProfile), watchCourses(setCourses), watchActivities(setActivities), watchSavedColleges(setSaved)]
-    return () => stops.forEach((stop) => stop())
   }, [])
 
   const student = useMemo(() => (profile ? studentNumbers(profile, courses, countActivities(activities)) : undefined), [profile, courses, activities])
@@ -87,6 +85,35 @@ export default function HelperColleges({ onClose }: { onClose: () => void }) {
     <CollegeCard key={c.id} rated={rate(student, c, gpa.get(c.id))} source={data.usSource} saved={savedIds.has(c.id)} onToggleSave={() => toggle(c.id)} />
   )
   const savedColleges = data.us.filter((c) => savedIds.has(c.id))
+  const shown = [...suggested.reach, ...suggested.target, ...suggested.safety]
+  const ranged = rangesOf(shown)
+  const stale = isOlderThan(data.usSource.released, new Date(), 24)
+
+  // One AI use, only when the student taps. The answer is checked on the
+  // server; any school it did not explain acceptably gets our own sentence.
+  async function runExplain() {
+    setExplainBusy(true)
+    setExplainNote(undefined)
+    const byNumber = new Map<number, string>()
+    ranged.forEach((r, i) => byNumber.set(i + 1, computedExplanation(r.estimate)))
+    try {
+      const request = buildExplainRequest(student!, profile!, countActivities(activities), shown)
+      const answer: Extract<HelperExplainResponse, { ok: true }> = await explainListWithAi(request)
+      for (const e of answer.explanations) byNumber.set(e.n, e.text)
+      setExplain({ overview: answer.overview, byNumber, mock: answer.mock })
+    } catch (err) {
+      setExplain({ overview: '', byNumber, mock: false })
+      setExplainNote(
+        err instanceof AiSignInRequiredError
+          ? 'Sign in (in Settings) and the AI can put this in its own words. Nothing was sent. Here is the plain version.'
+          : err instanceof AiUnavailableError
+            ? `${err.message} Here is the plain version.`
+            : "The AI didn't work this time. Here is the plain version.",
+      )
+    } finally {
+      setExplainBusy(false)
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4" data-testid="helper-colleges">
@@ -95,6 +122,12 @@ export default function HelperColleges({ onClose }: { onClose: () => void }) {
       <p className="rounded-2xl bg-ink/[0.03] p-3 text-sm ring-1 ring-ink/10" data-testid="estimate-note">
         This is an estimate, not a prediction. It uses each school's published numbers and a simple formula we wrote. Real decisions depend on much more.
       </p>
+
+      {stale && (
+        <p className="rounded-2xl bg-ink/[0.03] p-3 text-sm ring-1 ring-ink/10" data-testid="stale-banner">
+          The school numbers here are more than two years old. Check each school's own site before you rely on them.
+        </p>
+      )}
 
       {savedColleges.length > 0 && (
         <section data-testid="saved-list">
@@ -121,6 +154,29 @@ export default function HelperColleges({ onClose }: { onClose: () => void }) {
                 )}
               </div>
             ))
+          )}
+          {hasNumbers && ranged.length > 0 && (
+            <div className="mt-4" data-testid="explain">
+              <button type="button" onClick={runExplain} disabled={explainBusy} data-testid="explain-button" className="min-h-12 w-full rounded-2xl bg-surface px-4 font-semibold ring-1 ring-accent/40 text-accent-ink active:bg-accent/10 disabled:opacity-50">
+                {explainBusy ? 'Working…' : 'Explain my list in plain words'}
+              </button>
+              <p className="mt-1 text-xs text-ink/60">Uses the AI (Anthropic). It sends your scores, GPA, course and activity counts, and the schools above. It does not send your name, school, email or achievements.</p>
+              {explainNote && <p className="mt-2 text-sm" data-testid="explain-note">{explainNote}</p>}
+              {explain && (
+                <div className="mt-3 rounded-2xl bg-surface p-4 ring-1 ring-ink/15" data-testid="explain-result">
+                  <p className="text-sm font-semibold">An estimate, not a prediction</p>
+                  {explain.overview && <p className="mt-1 text-sm">{explain.overview}</p>}
+                  <ul className="mt-2 flex flex-col gap-2 text-sm">
+                    {ranged.map((r, i) => (
+                      <li key={r.college.id} data-testid="explain-item">
+                        <span className="font-medium">{r.college.name}</span> ({r.estimate.label}): {explain.byNumber.get(i + 1)}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-xs text-ink/60">{explain.mock ? 'Sample text (no AI key on this server).' : 'Worded by the AI from the numbers above. It cannot change them.'}</p>
+                </div>
+              )}
+            </div>
           )}
         </section>
       )}

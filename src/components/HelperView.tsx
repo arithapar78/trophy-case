@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
+import HelperAp from './HelperAp'
 import HelperColleges from './HelperColleges'
+import HelperEssay from './HelperEssay'
+import HelperNext from './HelperNext'
+import HelperTests from './HelperTests'
 import HelperActivities from './HelperActivities'
 import HelperContext from './HelperContext'
 import HelperCourses from './HelperCourses'
@@ -19,7 +23,7 @@ export default function HelperView({ onOpenSettings }: { onOpenSettings: () => v
   // null: showing the home screen. Otherwise the intake, from step n.
   const [intake, setIntake] = useState<{ mode: 'first' | 'edit'; step: number } | null>(null)
   // Part 2 panels: courses, activities, the optional state question.
-  const [panel, setPanel] = useState<'courses' | 'activities' | 'context' | 'colleges' | null>(null)
+  const [panel, setPanel] = useState<'courses' | 'activities' | 'context' | 'colleges' | 'next' | 'tests' | 'ap' | 'essay' | null>(null)
   // A child's profile under 13 never opens the Helper; it is for 13 and over.
   const child = currentChild()
   const tooYoung = child !== undefined && isUnder13(child)
@@ -70,6 +74,14 @@ export default function HelperView({ onOpenSettings }: { onOpenSettings: () => v
           <HelperCourses onClose={() => setPanel(null)} onOpenSettings={onOpenSettings} />
         ) : panel === 'activities' ? (
           <HelperActivities onClose={() => setPanel(null)} />
+        ) : panel === 'next' ? (
+          <HelperNext onClose={() => setPanel(null)} />
+        ) : panel === 'tests' ? (
+          <HelperTests onClose={() => setPanel(null)} />
+        ) : panel === 'ap' ? (
+          <HelperAp onClose={() => setPanel(null)} />
+        ) : panel === 'essay' ? (
+          <HelperEssay onClose={() => setPanel(null)} />
         ) : panel === 'colleges' ? (
           <HelperColleges onClose={() => setPanel(null)} />
         ) : panel === 'context' ? (

@@ -109,7 +109,13 @@ A phone can hold a trophy case per child. Each profile is its own database on th
 
 Everything the Helper asks (graduation year, grades, test scores, courses, AP scores, majors, preferences, the tier and kind you give each activity, the saved college list) is stored on the device in Dexie, travels only in the backup zip (format 6), and is cleared by "Delete everything". Nothing about it is stored on the server. The college data comes built into the app; the app makes no request to the College Scorecard or any data site while it runs.
 
-The one AI use built so far is **reading a transcript** (`api/read-photo.ts`, `mode: "transcript"`): the photo (shrunk to about 1024 px) or PDF the student picks is sent to Anthropic, only when they tap the button, after a plain warning. The file can show a name and grades, so the warning says so. The function asks for course names, grade year and level only, throws away anything else the model returns, and keeps nothing. The student confirms the list before anything is saved.
+Three AI uses are built, each only when the student taps its button:
+
+- **Explaining the college list** (`api/summary.ts`, `mode: "helper"`): sends the scores and GPA the student entered, the graduation year, the counts of courses and activities (by tier), the intended majors, and for each school in the list its public name, tier, estimated range and which inputs were used. **Not sent:** name, school name, email, state, achievement titles or notes, photos. The answer is checked: a school not in the list, any percentage, a different tier, or a promise is thrown away and the app shows its own plain sentence instead.
+- **Essay help** (`api/scout.ts`, `mode: "essay"`): sends only the text the student pasted. It is not stored by the app or the function, and the answer is written feedback with no score and no rewrite.
+- **Reading a transcript** (below).
+
+The transcript read (`api/read-photo.ts`, `mode: "transcript"`): the photo (shrunk to about 1024 px) or PDF the student picks is sent to Anthropic, only when they tap the button, after a plain warning. The file can show a name and grades, so the warning says so. The function asks for course names, grade year and level only, throws away anything else the model returns, and keeps nothing. The student confirms the list before anything is saved.
 
 ### The law, still
 

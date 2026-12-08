@@ -1,0 +1,48 @@
+{
+  "note": "Every line was read on the official page named in its source on the checkedOn date. Anything not confirmed there is left out on purpose.",
+  "sat": {
+    "dates": [
+      { "date": "2026-10-03", "deadline": "2026-09-18" },
+      { "date": "2026-11-07", "deadline": "2026-10-23" },
+      { "date": "2026-12-05", "deadline": "2026-11-20" },
+      { "date": "2027-03-06", "deadline": "2027-02-19" },
+      { "date": "2027-05-01", "deadline": "2027-04-16" },
+      { "date": "2027-06-05", "deadline": "2027-05-21" }
+    ],
+    "datesSource": { "url": "https://satsuite.collegeboard.org/sat/registration/dates-deadlines", "year": "2026-27", "checkedOn": "2026-12-07" },
+    "facts": [
+      { "text": "The SAT has two sections: Reading and Writing (64 minutes, 54 questions) and Math (70 minutes, 44 questions). That is 2 hours 14 minutes of testing, with a 10-minute break between the sections.", "source": { "url": "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure", "year": "current", "checkedOn": "2026-12-07" } },
+      { "text": "Each section has two modules. The second module is harder or easier, depending on how you did on the first.", "source": { "url": "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure", "year": "current", "checkedOn": "2026-12-07" } },
+      { "text": "The total score runs from 400 to 1600. Each section is scored from 200 to 800.", "source": { "url": "https://satsuite.collegeboard.org/scores/what-scores-mean", "year": "current", "checkedOn": "2026-12-07" } },
+      { "text": "College Board's college readiness benchmarks are 480 for Reading and Writing and 530 for Math.", "source": { "url": "https://satsuite.collegeboard.org/k12-educators/about/understand-scores-benchmarks/benchmarks", "year": "current", "checkedOn": "2026-12-07" } }
+    ]
+  },
+  "act": {
+    "dates": [
+      { "date": "2026-09-19", "deadline": "2026-08-14" },
+      { "date": "2026-10-17", "deadline": "2026-09-11" },
+      { "date": "2026-12-12", "deadline": "2026-11-09" },
+      { "date": "2027-02-27", "deadline": "2027-01-22" },
+      { "date": "2027-04-10", "deadline": "2027-03-05" },
+      { "date": "2027-06-12", "deadline": "2027-05-07" },
+      { "date": "2027-07-10", "deadline": "2027-06-04" }
+    ],
+    "datesSource": { "url": "https://www.act.org/content/act/en/products-and-services/the-act/registration/test-dates.html", "year": "2026-27", "checkedOn": "2026-12-07" },
+    "facts": [
+      { "text": "Your ACT Composite is the average of your English, Math and Reading scores, rounded to the nearest whole number. Science is optional and is not part of the Composite. Scores run from 1 to 36.", "source": { "url": "https://www.act.org/content/act/en/products-and-services/the-act/scores/understanding-your-scores.html", "year": "current", "checkedOn": "2026-12-07" } },
+      { "text": "The ACT Superscore is the average of your best scores from each section across several ACT attempts. Whether a school uses it is the school's choice, so check the school's own page.", "source": { "url": "https://www.act.org/content/act/en/students-and-parents/high-school-success/testing-advice-for-the-act/superscore-faqs.html", "year": "current", "checkedOn": "2026-12-07" } },
+      { "text": "Scored questions: English 40 of 50, Math 41 of 45, Reading 27 of 36, and Science (optional) 34 of 40.", "source": { "url": "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/act-exam-sections-and-structure.html", "year": "current", "checkedOn": "2026-12-07" } }
+    ]
+  },
+  "ap": {
+    "windows": [
+      { "start": "2027-05-03", "end": "2027-05-07" },
+      { "start": "2027-05-10", "end": "2027-05-14" }
+    ],
+    "windowsSource": { "url": "https://apstudents.collegeboard.org/exam-dates", "year": "2026-27", "checkedOn": "2026-12-07" },
+    "facts": [
+      { "text": "AP Exams are scored from 1 to 5. Many US colleges grant credit or advanced placement for a 3 or higher, but each college makes its own decision.", "source": { "url": "https://apstudents.collegeboard.org/about-ap-scores", "year": "current", "checkedOn": "2026-12-07" } },
+      { "text": "Your school orders the AP Exams. The school's final ordering deadline for 2027 was November 13, 2026, so ask your AP coordinator.", "source": { "url": "https://apcentral.collegeboard.org/exam-administration-ordering-scores/ordering-fees/how-to-ap-registration-ordering/order-ap-exams", "year": "2026-27", "checkedOn": "2026-12-07" } }
+    ]
+  }
+}

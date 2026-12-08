@@ -7,7 +7,7 @@ import type { HelperProfile } from '../lib/helperTypes'
 // What the Helper shows once the intake has been started: a short summary
 // and a way back into any screen ("Helper settings"). The college list and
 // the rest arrive in later steps of Phase 20.
-export type HelperPanel = 'courses' | 'activities' | 'context' | 'colleges'
+export type HelperPanel = 'courses' | 'activities' | 'context' | 'colleges' | 'next' | 'tests' | 'ap' | 'essay'
 
 export default function HelperHome({ onEdit, onStart, onOpenPanel }: { onEdit: (step: number) => void; onStart: () => void; onOpenPanel: (panel: HelperPanel) => void }) {
   const [profile, setProfile] = useState<HelperProfile | undefined>(undefined)
@@ -45,12 +45,25 @@ export default function HelperHome({ onEdit, onStart, onOpenPanel }: { onEdit: (
         ) : (
           <p className="mt-1 text-sm text-ink/70">Nothing added yet.</p>
         )}
-        <p className="mt-2 text-xs text-ink/60">What to work on next and a plan for each year are coming in the next steps.</p>
       </div>
 
       <button type="button" onClick={() => onOpenPanel('colleges')} data-testid="helper-open-colleges" className="min-h-12 rounded-2xl bg-accent px-4 font-semibold text-white active:scale-[0.98]">
         My college list
       </button>
+
+      <section aria-labelledby="helper-tools-title" data-testid="helper-tools">
+        <h3 id="helper-tools-title" className="text-sm font-semibold">Plan ahead</h3>
+        <ul className="mt-2 flex flex-col gap-2">
+          {([['next', 'What to do next'], ['tests', 'Tests and study plan'], ['ap', 'AP planning'], ['essay', 'Essay help']] as const).map(([id, label]) => (
+            <li key={id}>
+              <button type="button" onClick={() => onOpenPanel(id)} data-testid={`helper-open-${id}`} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-surface px-4 text-left ring-1 ring-ink/15 active:bg-ink/5">
+                <span className="font-medium">{label}</span>
+                <span className="text-sm text-ink/60">Open</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="helper-more-title" data-testid="helper-more">
         <h3 id="helper-more-title" className="text-sm font-semibold">Add more detail</h3>

@@ -236,3 +236,66 @@ export interface ResumePolish {
 export type ResumePolishResponse =
   | { ok: true; polish: ResumePolish; mock: boolean }
   | { ok: false; message: string }
+
+// ---- College list explanation (Phase 20, Feature 40.10) ----
+//
+// Goes to /api/summary with mode "helper". It sends only numbers and school
+// names: no name, no school name, no email, no state, no achievement titles
+// or notes, no photos. The AI explains numbers the formula already worked out;
+// it never adds a school, a percentage or a tier.
+
+export interface HelperExplainSchool {
+  n: number // the AI answers by this number, never by name
+  name: string // a college's own public name
+  tier: 'reach' | 'target' | 'safety'
+  range: string // "about 10 to 20%", already worked out by the app
+  used: string[] // which inputs were used: "admissionRate", "sat", "act", "gpa", "rigor", "activities"
+  notUsed: string[] // plain reasons something was left out
+}
+
+export interface HelperExplainStudent {
+  gradYear?: number
+  gpaScale?: string
+  gpaUnweighted?: number
+  gpaWeighted?: number
+  satReadingWriting?: number
+  satMath?: number
+  actComposite?: number
+  courses: number
+  advancedCourses: number
+  activitiesByTier: Record<'1' | '2' | '3' | '4', number>
+  majors: string[]
+}
+
+export interface HelperExplainRequest {
+  mode: 'helper'
+  student: HelperExplainStudent
+  schools: HelperExplainSchool[]
+}
+
+export const MAX_EXPLAIN_SCHOOLS = 20
+
+export interface HelperExplanation {
+  n: number
+  text: string
+}
+
+export type HelperExplainResponse =
+  | { ok: true; overview: string; explanations: HelperExplanation[]; mock: boolean }
+  | { ok: false; message: string }
+
+// ---- Essay feedback (Phase 20, Feature 41.6) ----
+//
+// Goes to /api/scout with mode "essay". Only the pasted text is sent.
+
+export const MAX_ESSAY_LENGTH = 12_000
+
+export interface EssayRequest {
+  mode: 'essay'
+  kind: 'essay' | 'idea'
+  text: string
+}
+
+export type EssayResponse =
+  | { ok: true; feedback: string; mock: boolean }
+  | { ok: false; message: string }

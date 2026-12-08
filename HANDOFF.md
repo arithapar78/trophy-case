@@ -58,7 +58,7 @@ Trophy Case is a phone-first web app. A student (13 to 18) or a parent photograp
 | 11. Scout suggests edits, confirm before anything changes, Undo | Built and tested, **committed locally, not pushed, not phone-checked** | `3ad166c` |
 | 12. Hello card: welcome with optional name, what's new after an update, reopen from Settings | Built and tested, **not pushed, not phone-checked** | `d93245f`, `4d19195` |
 | 18. Headshot, résumé details, résumé PDF (2 pages max) | Built and tested, **committed locally, not pushed, not phone-checked** | see Phase 18 below |
-| 20. High School Helper (beta): steps (a) tabs, (b) plan popup, (c) college data, (d) intake done; (e) chances and college list built; (f) tips, timeline, AP planning, essay mode **not built** | Step (e) built and tested, **not yet pushed or phone-checked** | see Phase 20 below |
+| 20. High School Helper (beta): steps (a) tabs, (b) plan popup, (c) college data, (d) intake done; (e) chances and college list built and phone-checked; (f) tips, timeline, tests facts, study plan, AP planning, essay help, AI list explanation, old-data banner built | Step (f) built and tested, **not yet pushed or phone-checked** | see Phase 20 below |
 | Later. Store wrappers: Amazon Appstore, Apple App Store | Planned | |
 
 Every phase gets a numbered section in REQUIREMENTS.md before the code (Phases 0 to 5 are there). Checkboxes are for Ari to tick on the phone.
@@ -360,3 +360,12 @@ Open Helper: popup once; Get started; each screen is easy with a thumb, Skip wor
 - `src/components/HelperColleges.tsx` and `CollegeCard.tsx`: the "My college list" screen, opened from a button on the Helper home.
 - Tests: `tests/unit/chances.test.ts` (T20.11, T20.11b), `collegeList.test.ts`, `tests/e2e/helper-colleges.spec.ts` (T20.20 partly).
 - Not built yet: 40.10 (AI explanation), the extra browser filters in 40.11, the over-two-years banner in 40.12.
+
+### Step (f): plan ahead (2026-12-07)
+
+- Facts: `src/data/helper/test-facts.json` and `src/lib/testFacts.ts`. Each line has a source URL, a year and a checked date; past dates are hidden; after 30 June 2027 a refresh notice shows. Read on official pages on 2026-12-07 (College Board SAT and AP pages, act.org).
+- Logic: `helperTips.ts` (at most three moves, by code), `helperTimeline.ts`, `studyPlan.ts`, `apPlanning.ts`.
+- AI (both ride existing routes, `api/` is still 11 files): `server/helperExplain.ts` (`api/summary.ts` `mode: "helper"`, checked by `src/lib/helperExplainCheck.ts`) and `server/essayFeedback.ts` (`api/scout.ts` `mode: "essay"`, checked by `src/lib/essayCheck.ts`). Both are MOCK with no key.
+- Screens: `HelperNext`, `HelperTests`, `HelperAp`, `HelperEssay`, plus the Explain button and old-data banner in `HelperColleges`. `useHelperData` shares the live reads.
+- Tests: `helperPlanning.test.ts`, `helperAi.test.ts`, `tests/e2e/helper-plan-ahead.spec.ts` (T20.21, T20.23 to T20.26), and T20.20b in `helper-colleges.spec.ts`.
+- Not built: the AI choosing the three "improve" moves, the AI note on how many APs are reasonable, the extra browser filters (40.11), the remaining "unknown for later" items.
